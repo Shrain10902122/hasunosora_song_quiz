@@ -348,6 +348,24 @@
             margin-bottom: 12px;
         }
     }
+
+    /* 白框最左下角的說明小字 */
+    .card-footer-note {
+        margin-top: 28px;       /* 與上方表格保持適當間距 */
+        text-align: left;       /* 固定靠左對齊 */
+        font-size: 0.8rem;      /* 小字體（約 12.8px） */
+        line-height: 1.6;       /* 兩行之間留一點呼吸空間 */
+        color: #6b7280;         /* 柔和中性灰 */
+    }
+
+    .card-footer-note a {
+        color: #4b5563;
+        text-decoration: underline;
+    }
+
+    .card-footer-note a:hover {
+        color: #2563eb;
+    }
   </style>
 </head>
 <body>
@@ -403,6 +421,14 @@
         </div>
         <!-- 動態插入的猜測結果列會放在這裡 -->
         <div id="guess-rows-container"></div>
+      </div>
+
+      <div class="card-footer-note">
+        <div>範圍：103期</div>
+        <div>資料來源：<a href="https://ll-fans.jp/" target="_blank" rel="noopener noreferrer">LL-Fans</a> / 
+                    <a href="https://www.chosic.com/spotify-playlist-analyzer/" target="_blank" rel="noopener noreferrer">spotify-playlist-analyzer</a> / 
+                    <a href="https://home.gamer.com.tw/artwork.php?sn=5850571" target="_blank" rel="noopener noreferrer">月詠雪斬大的整理1</a> / 
+                    <a href="https://home.gamer.com.tw/artwork.php?sn=6192258" target="_blank" rel="noopener noreferrer">月詠雪斬大的整理2</a></div>
       </div>
     </main>
   </div>
