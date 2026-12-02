@@ -39,7 +39,7 @@
       top: 24px;
       left: 28px;
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 2.2rem;
       font-weight: 800;
       color: #ffffff;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
@@ -56,19 +56,45 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 100px 20px 80px 20px;
+      padding: 120px 20px 80px 20px;
     }
 
     /* 4. 白色主卡片（加寬以容納多欄屬性表格） */
     .white-card {
+      position: relative;
       width: 100%;
-      max-width: 960px;
+      max-width: 1280px;
       background-color: rgba(255, 255, 255, 0.96);
       border-radius: 16px;
       padding: 32px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
 
+    .share-btn {
+    display: none; /* 遊戲進行中隱藏，結束時才顯示 */
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #16a34a;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+    transition: background-color 0.2s, transform 0.1s;
+    z-index: 20;
+    }
+
+    .share-btn:hover {
+    background-color: #15803d;
+    }
+
+    .share-btn:active {
+    transform: scale(0.96);
+    }
     .card-header {
       font-size: 1.25rem;
       font-weight: 700;
@@ -155,10 +181,10 @@
     }
 
     /* 表頭與每一列資料都使用相同的 Grid 欄位比例 */
-    /* 改為 10 欄：歌名 | 人數 | 作詞 | 作曲 | 傳統曲 | Lyric Video | 曲長 | BPM | 披露次數 */
+    /* 改為 10 欄：歌名 | 時期 | 人數 | 作詞 | 作曲 | 傳統曲 | Lyric Video | 曲長 | BPM | 披露次數 */
     .guess-grid-row {
       display: grid;
-      grid-template-columns: 1.5fr 0.8fr 1fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr;
+      grid-template-columns: 1.5fr 0.8fr 0.8fr 1fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr;
       gap: 8px;
       min-width: 1080px; /* 依總欄位數拉寬，窄螢幕會自動出現橫向捲動條 */
       margin-bottom: 10px;
@@ -244,18 +270,35 @@
       text-align: center;
       font-weight: 700;
     }
+
+    .lose-banner {
+        display: none;
+        margin: 0 auto 20px auto;
+        max-width: 520px;
+        padding: 14px 20px;
+        background-color: #fee2e2;
+        color: #991b1b;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 700;
+    }
   </style>
 </head>
 <body>
 
   <div class="fixed-background"></div>
-  <h1 class="top-left-title">蓮ノ空 歌曲條件猜謎</h1>
+  <h1 class="top-left-title">蓮ノ空 每日歌曲猜謎</h1>
 
   <div class="scroll-wrapper">
     <main class="white-card">
-      <h2 class="card-header">輸入歌曲名稱進行屬性比對</h2>
+      <button id="share-btn" class="share-btn">分享成績</button>
+      <h2 class="card-header">你覺得是什麼歌呢？</h2>
 
-      <div id="win-banner" class="win-banner"></div>
+      <div id="win-banner" class="win-banner"></div><div id="lose-banner" class="lose-banner"></div>
+
+      <div id="attempts-display" style="text-align: center; font-weight: 700; color: #374151; margin-bottom: 12px;">
+        剩餘猜測次數：5 / 5 次
+      </div>
 
       <!-- 自動補全搜尋框 -->
       <div class="autocomplete-wrapper" id="search-container">
@@ -269,11 +312,12 @@
         <ul id="suggestions-list" class="suggestions-list"></ul>
       </div>
 
-      <!-- 條件比對表格區域（預設隱藏，輸入第一首歌後顯示） -->
-      <div class="table-scroll-container" id="table-container" style="display: none;">
+      <!-- 條件比對表格區域 -->
+      <div class="table-scroll-container" id="table-container">
         <!-- 表頭 -->
         <div class="guess-grid-row">
-          <div class="grid-header-cell">猜測的歌曲</div>
+          <div class="grid-header-cell">歌曲</div>
+          <div class="grid-header-cell">時期</div>
           <div class="grid-header-cell">人數</div>
           <div class="grid-header-cell">作詞</div>
           <div class="grid-header-cell">作曲</div>
@@ -295,6 +339,8 @@
       {
         id: 1,
         title: "Dream Believers",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
         membersCount: 6,
         lyricist: ["畑亜貴"],
         composer: ["渡辺拓也"],
@@ -308,6 +354,8 @@
       {
         id: 2,
         title: "On your mark",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
         membersCount: 6,
         lyricist: ["Kanata Okajima", "Hayato Yamamoto"],
         composer: ["EFFY"],
@@ -321,6 +369,8 @@
       {
         id: 3,
         title: "水彩世界",
+        unit: "スリーズブーケ",
+        era: "103期",
         membersCount: 2,
         lyricist: ["ケリー"],
         composer: ["栗原暁", "久保田真悟"],
@@ -334,6 +384,8 @@
       {
         id: 4,
         title: "AWOKE",
+        unit: "DOLLCHESTRA",
+        era: "103期",
         membersCount: 2,
         lyricist: ["TATSUNE"],
         composer: ["Kanata Okajima", "Hayato Yamamoto"],
@@ -347,6 +399,8 @@
       {
         id: 5,
         title: "ド！ド！ド！",
+        unit: "みらくらぱーく！",
+        era: "103期",
         membersCount: 2,
         lyricist: ["ろさ"],
         composer: ["みぞれ"],
@@ -374,7 +428,41 @@
     ];
 
     // 2. 設定本題的固定答案（這裡預設指定 id: 3「水彩世界」，也可改成隨機抽取）
-    const TARGET_SONG = SONG_DATA.find(song => song.id === 3);
+    // ==========================================
+    // 每日 12:00 換題核心邏輯
+    // ==========================================
+
+    // 1. 取得目前的「遊戲日編號」（以台灣/日本標準時間中午 12:00 為換日線）
+    function getDailySeed() {
+        const now = new Date();
+        
+        // 統一基準時區為 UTC+8（台灣時間）或 UTC+9（日本時間，若要日本時間 12:00 請將 8 改為 9）
+        const TIMEZONE_OFFSET_HOURS = 8; 
+        const adjustedTimeMs = now.getTime() + TIMEZONE_OFFSET_HOURS * 60 * 60 * 1000;
+        
+        // 換算成自 1970/1/1 起的總天數（每天 12:00 整這個整數就會 +1）
+        const dayIndex = Math.floor(adjustedTimeMs / (24 * 60 * 60 * 1000));
+        return dayIndex;
+    }
+
+    // 2. 根據每日種子抽取題目（確定性雜湊，保證當天所有人題目一致且不會只是照順序輪播）
+    function getDailySong(songList) {
+        const seed = getDailySeed();
+        // 使用經典的 Mulberry32 雜湊算法打亂順序，避免每天只是 1, 2, 3 照順序出題
+        let t = seed + 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        const randomFloat = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        
+        const index = Math.floor(randomFloat * songList.length);
+        return songList[index];
+    }
+
+    // 設定今日固定答案
+    const CURRENT_DAY_SEED = getDailySeed();
+    const TARGET_SONG = getDailySong(SONG_DATA);
+    const MAX_ATTEMPTS = 5; // 設定最多猜 5 次  
+    const guessEmojiHistory = []; // 儲存每一回合的 Emoji 字串，例如 "⬜⬜🟨🟩🟩🟩"
 
     const guessedIds = new Set(); // 記錄已經猜過的歌曲，避免重複輸入
     const inputEl = document.getElementById("song-input");
@@ -382,31 +470,64 @@
     const tableContainer = document.getElementById("table-container");
     const rowsContainer = document.getElementById("guess-rows-container");
     const winBanner = document.getElementById("win-banner");
+    const attemptsDisplay = document.getElementById("attempts-display");
+    const loseBanner = document.getElementById("lose-banner");
+    const shareBtn = document.getElementById("share-btn");
 
     let currentMatches = [];
     let activeIndex = -1;
 
+    // 將字串轉小寫，並移除所有空白與中英日文標點符號（保留英數字與日文假名/漢字）
+    function normalizeText(str) {
+        if (!str) return "";
+        return str
+            .toLowerCase()
+            .normalize("NFKC") // 將全形英數字統一轉為半形
+            .replace(/[\s\p{P}\p{S}]/gu, ""); // 移除所有空白(\s)、標點符號(\p{P})與特殊符號(\p{S})
+    }
+
     // 監聽輸入框過濾歌單
     inputEl.addEventListener("input", () => {
       const query = inputEl.value.trim();
-      activeIndex = -1;
+        activeIndex = -1;
 
-      if (!query) {
-        closeList();
-        return;
-      }
+        if (!query) {
+            closeList();
+            return;
+        }
 
-      const lowerQuery = query.toLowerCase();
-      currentMatches = SONG_DATA.filter(item => {
-        if (guessedIds.has(item.id)) return false; // 排除已猜過的歌曲
-        const matchTitle = item.title.toLowerCase().includes(lowerQuery);
-        const matchUnit = item.unit.toLowerCase().includes(lowerQuery);
-        const matchAlias = item.aliases && item.aliases.some(a => a.toLowerCase().includes(lowerQuery));
-        return matchTitle || matchUnit || matchAlias;
-      });
+        const lowerQuery = query.toLowerCase();
+        const normQuery = normalizeText(query); // 把玩家輸入也去掉符號
+
+        currentMatches = SONG_DATA.filter(item => {
+            if (guessedIds.has(item.id)) return false;
+
+            // 1. 比對歌名（原始字串 OR 去除符號後的字串）
+            const matchTitle = 
+            item.title.toLowerCase().includes(lowerQuery) || 
+            (normQuery !== "" && normalizeText(item.title).includes(normQuery));
+
+            // 2. 比對演唱單位
+            const matchUnit = 
+            item.unit.toLowerCase().includes(lowerQuery) || 
+            (normQuery !== "" && normalizeText(item.unit).includes(normQuery));
+
+            // 3. 比對別名（防呆寫法）
+            const matchAlias = Array.isArray(item.aliases) && item.aliases.some(a => 
+            a.toLowerCase().includes(lowerQuery) || 
+            (normQuery !== "" && normalizeText(a).includes(normQuery))
+            );
+
+            return matchTitle || matchUnit || matchAlias;
+        });
 
       renderList(currentMatches, query);
     });
+
+    function updateAttemptsUI() {
+        const remaining = Math.max(0, MAX_ATTEMPTS - guessedIds.size);
+        attemptsDisplay.textContent = `剩餘猜測次數：${remaining} / ${MAX_ATTEMPTS} 次`;
+    }
 
     function renderList(matches, rawQuery) {
       listEl.innerHTML = "";
@@ -466,91 +587,149 @@
       });
     }
 
+    function getTodayDateString() {
+  const now = new Date();
+  const TIMEZONE_OFFSET_HOURS = 9; // 與你的 getDailySeed() 保持一致（9=日本時間, 8=台灣時間）
+  const localTime = new Date(now.getTime() + TIMEZONE_OFFSET_HOURS * 60 * 60 * 1000);
+  return localTime.toISOString().split("T")[0];
+}
+
+    // 2. 計算單次猜測的 Emoji 序列（對應你表格中的每個條件欄位）
+    function buildRowEmoji(guessedSong) {
+        const emojis = [];
+
+        // 輔助判斷：精準一致 -> 🟩，不一致 -> ⬜
+        const exactEmoji = (val, targetVal) => (val === targetVal ? "🟩" : "⬜");
+
+        // 輔助判斷：陣列完全一致 -> 🟩，部分一致 -> 🟨，不一致 -> ⬜
+        const arrayEmoji = (arr, targetArr) => {
+            const isExact = arr.length === targetArr.length && arr.every(v => targetArr.includes(v));
+            if (isExact) return "🟩";
+            const isPartial = arr.some(v => targetArr.includes(v));
+            return isPartial ? "🟨" : "⬜";
+        };
+
+        emojis.push(exactEmoji(guessedSong.era, TARGET_SONG.era));                 
+        emojis.push(exactEmoji(guessedSong.membersCount, TARGET_SONG.membersCount)); 
+        emojis.push(exactEmoji(guessedSong.lyricist, TARGET_SONG.lyricist));         
+        emojis.push(exactEmoji(guessedSong.dentou, TARGET_SONG.dentou));         
+        emojis.push(exactEmoji(guessedSong.lyricVideo, TARGET_SONG.lyricVideo));         
+        emojis.push(exactEmoji(guessedSong.era, TARGET_SONG.era));
+        emojis.push(exactEmoji(guessedSong.bpm, TARGET_SONG.bpm));        
+        emojis.push(exactEmoji(guessedSong.times, TARGET_SONG.times));       
+
+        return emojis.join("");
+    }
+
+    function appendSongRow(song, isAnswerReveal = false) {
+        const row = document.createElement("div");
+        row.className = "guess-grid-row";
+
+        // 類型 A：一般文字精準比對
+        const renderExactCell = (val, targetVal) => {
+            const isMatch = val === targetVal;
+            return `
+            <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
+                <div class="cell-value">${val}</div>
+                <div class="cell-status">${isMatch ? "✓ 一致" : "✕ 不一致"}</div>
+            </div>
+            `;
+        };
+
+        // 類型 B：陣列部分比對（適用於「演唱成員」或「多位作詞/作曲」）
+        const renderArrayCell = (arr, targetArr) => {
+            const displayStr = arr.join("、");
+            const isExact = arr.length === targetArr.length && arr.every(v => targetArr.includes(v));
+            const isPartial = !isExact && arr.some(v => targetArr.includes(v));
+
+            let cls = "cell-mismatch";
+            let status = "✕ 不一致";
+            if (isExact) {
+            cls = "cell-match";
+            status = "✓ 完全一致";
+            } else if (isPartial) {
+            cls = "cell-partial";
+            status = "◐ 部分一致";
+            }
+
+            return `
+            <div class="grid-cell ${cls}">
+                <div class="cell-value">${displayStr}</div>
+                <div class="cell-status">${status}</div>
+            </div>
+            `;
+        };
+
+        // 類型 C：數值高低比對（適用於「人數」、「BPM」、「曲長」）
+        const renderNumberCell = (num, targetNum, formatFn) => {
+            const isMatch = num === targetNum;
+            let hint = "✓ 一致";
+            if (!isMatch) {
+            hint = num > targetNum ? "↓ 偏高/偏長" : "↑ 偏低/偏短";
+            }
+            return `
+            <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
+                <div class="cell-value">${formatFn(num)}</div>
+                <div class="cell-status">${hint}</div>
+            </div>
+            `;
+        };
+
+        // 輔助：將秒數轉為 分:秒 格式（例如 235 -> 3:55）
+        const formatTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+
+
+        // 第一欄（歌名）：維持與一般猜測相同的 .cell-song-title，僅在揭曉時於下方加上小字標註「正確答案」
+        const titleCellHtml = isAnswerReveal
+            ? `<div class="grid-cell cell-song-title">
+                <div class="cell-value">${song.title}</div>
+                <div class="cell-status" style="color: #dc2626; font-weight: bold;">（正確答案）</div>
+            </div>`
+            : `<div class="grid-cell cell-song-title">${song.title}</div>`;
+
+        // 依照你目前的欄位順序組合（傳入 TARGET_SONG 時，所有欄位都會自動判定為一致並套用 .cell-match）
+        row.innerHTML = `
+            ${titleCellHtml}
+            ${renderExactCell(song.era, TARGET_SONG.era)}
+            ${renderExactCell(song.membersCount, TARGET_SONG.membersCount, n => `${n} 人`)}
+            ${renderArrayCell(song.lyricist, TARGET_SONG.lyricist)}
+            ${renderArrayCell(song.composer, TARGET_SONG.composer)}
+            ${renderExactCell(song.dentou, TARGET_SONG.dentou)}
+            ${renderExactCell(song.lyricVideo, TARGET_SONG.lyricVideo)}
+            ${renderNumberCell(song.durationSec, TARGET_SONG.durationSec, formatTime)}
+            ${renderNumberCell(song.bpm, TARGET_SONG.bpm, n => `${n}`)}
+            ${renderNumberCell(song.times, TARGET_SONG.times, n => `${n}`)}
+        `;
+
+        rowsContainer.prepend(row);
+    }
+
     // 3. 核心功能：選定歌曲後，生成一列條件比對卡片
     function submitGuess(guessedSong) {
-  guessedIds.add(guessedSong.id);
-  inputEl.value = "";
-  closeList();
-  tableContainer.style.display = "block";
+        if (guessedIds.size >= MAX_ATTEMPTS) return;
 
-  const row = document.createElement("div");
-  row.className = "guess-grid-row";
+        guessedIds.add(guessedSong.id);
+        guessEmojiHistory.push(buildRowEmoji(guessedSong));
+        updateAttemptsUI(); // 每次猜測後更新剩餘次數
+        //if (shouldSave) saveTodayProgress(); // 若有搭配 localStorage 存檔
 
-  // 類型 A：一般文字精準比對
-  const renderExactCell = (val, targetVal) => {
-    const isMatch = val === targetVal;
-    return `
-      <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
-        <div class="cell-value">${val}</div>
-        <div class="cell-status">${isMatch ? "✓ 一致" : "✕ 不一致"}</div>
-      </div>
-    `;
-  };
+        inputEl.value = "";
+        closeList();
+        
+        appendSongRow(guessedSong, false);
 
-  // 類型 B：陣列部分比對（適用於「演唱成員」或「多位作詞/作曲」）
-  const renderArrayCell = (arr, targetArr) => {
-    const displayStr = arr.join("、");
-    const isExact = arr.length === targetArr.length && arr.every(v => targetArr.includes(v));
-    const isPartial = !isExact && arr.some(v => targetArr.includes(v));
-
-    let cls = "cell-mismatch";
-    let status = "✕ 不一致";
-    if (isExact) {
-      cls = "cell-match";
-      status = "✓ 完全一致";
-    } else if (isPartial) {
-      cls = "cell-partial";
-      status = "◐ 部分一致";
+        if (guessedSong.id === TARGET_SONG.id) {
+            winBanner.textContent = `恭喜答對！正確答案是《${TARGET_SONG.title}》`;
+            winBanner.style.display = "block";
+            lockGame("本題已完成，明天再來挑戰！");
+        }else if (guessedIds.size >= MAX_ATTEMPTS) {
+            // 情況 B：5 次都沒猜中，公布答案並結束本回合
+            loseBanner.textContent = `次數已用盡！今日正確答案是《${TARGET_SONG.title}》`;
+            loseBanner.style.display = "block";
+            appendSongRow(TARGET_SONG, true);
+            lockGame("今日次數已用盡，明天再來挑戰！");
+        }
     }
-
-    return `
-      <div class="grid-cell ${cls}">
-        <div class="cell-value">${displayStr}</div>
-        <div class="cell-status">${status}</div>
-      </div>
-    `;
-  };
-
-  // 類型 C：數值高低比對（適用於「人數」、「BPM」、「曲長」）
-  const renderNumberCell = (num, targetNum, formatFn) => {
-    const isMatch = num === targetNum;
-    let hint = "✓ 一致";
-    if (!isMatch) {
-      hint = num > targetNum ? "↓ 偏高/偏長" : "↑ 偏低/偏短";
-    }
-    return `
-      <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
-        <div class="cell-value">${formatFn(num)}</div>
-        <div class="cell-status">${hint}</div>
-      </div>
-    `;
-  };
-
-  // 輔助：將秒數轉為 分:秒 格式（例如 235 -> 3:55）
-  const formatTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
-
-  row.innerHTML = `
-    <div class="grid-cell cell-song-title">${guessedSong.title}</div>
-    ${renderExactCell(guessedSong.unit, TARGET_SONG.unit)}
-    ${renderNumberCell(guessedSong.membersCount, TARGET_SONG.membersCount, n => `${n} 人`)}
-    ${renderArrayCell(guessedSong.members, TARGET_SONG.members)}
-    ${renderExactCell(guessedSong.lyricist, TARGET_SONG.lyricist)}
-    ${renderExactCell(guessedSong.composer, TARGET_SONG.composer)}
-    ${renderExactCell(guessedSong.arranger, TARGET_SONG.arranger)}
-    ${renderNumberCell(guessedSong.durationSec, TARGET_SONG.durationSec, formatTime)}
-    ${renderNumberCell(guessedSong.bpm, TARGET_SONG.bpm, n => `${n}`)}
-    ${renderExactCell(guessedSong.era, TARGET_SONG.era)}
-  `;
-
-  rowsContainer.prepend(row);
-
-  if (guessedSong.id === TARGET_SONG.id) {
-    winBanner.textContent = `恭喜答對！正確答案就是《${TARGET_SONG.title}》（共猜了 ${guessedIds.size} 次）`;
-    winBanner.style.display = "block";
-    inputEl.disabled = true;
-    inputEl.placeholder = "本題已完成！";
-  }
-}
 
     function closeList() {
       listEl.style.display = "none";
@@ -566,6 +745,45 @@
       const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const regex = new RegExp(`(${escapedQuery})`, "gi");
       return text.replace(regex, '<span class="match-highlight">$1</span>');
+    }
+
+    shareBtn.addEventListener("click", async () => {
+        const dateStr = getTodayDateString();
+        const isWin = guessedIds.has(TARGET_SONG.id);
+        // 猜中顯示實際次數（例如 3/5），沒猜中顯示 X/5
+        const scoreText = isWin ? `${guessedIds.size}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`;
+        
+        // 組合分享文字（若不需要顯示網址，可將最後一行移除）
+        const shareLines = [
+            `蓮ノ空 歌曲猜謎  ${dateStr} ${scoreText}`,
+            ...guessEmojiHistory,
+            window.location.href // 自動附上你的 GitHub Pages 網址方便分享
+        ];
+        const shareText = shareLines.join("\n");
+
+        try {
+            await navigator.clipboard.writeText(shareText);
+            const originalText = shareBtn.textContent;
+            shareBtn.textContent = "✓ 已複製到剪貼簿！";
+            shareBtn.style.backgroundColor = "#0284c7"; // 暫時變藍色提示成功
+            
+            setTimeout(() => {
+            shareBtn.textContent = originalText;
+            shareBtn.style.backgroundColor = "#16a34a";
+            }, 2000);
+        } catch (err) {
+            alert("複製失敗，請手動複製：\n\n" + shareText);
+        }
+    });
+
+    function lockGame(placeholderText) {
+        inputEl.disabled = true;
+        inputEl.placeholder = placeholderText;
+        closeList();
+
+        if (shareBtn) {
+            shareBtn.style.display = "inline-block";
+        }
     }
   </script>
 </body>
