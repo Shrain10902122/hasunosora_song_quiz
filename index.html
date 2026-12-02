@@ -39,12 +39,12 @@
       top: 24px;
       left: 28px;
       margin: 0;
-      font-size: 2.2rem;
+      font-size: 2.8rem;
       font-weight: 800;
       color: #ffffff;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
       letter-spacing: 1px;
-      z-index: 10;
+      z-index: 0;
     }
 
     /* 3. 可上下滑動的內容捲動層 */
@@ -282,17 +282,91 @@
         text-align: center;
         font-weight: 700;
     }
+
+    /* 白框左上角控制區（模式下拉選單 + 無限模式重置按鈕） */
+    .mode-controls {
+        position: absolute;
+        top: 24px;
+        left: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        z-index: 20;
+    }
+
+    .mode-select {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1f2937;
+        background-color: #f3f4f6;
+        border: 2px solid #d1d5db;
+        border-radius: 8px;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .mode-select:hover, .mode-select:focus {
+        border-color: #2563eb;
+        background-color: #ffffff;
+    }
+
+    /* 無限模式的重置/換下一題按鈕（預設隱藏，切到無限模式才顯示） */
+    .reset-btn {
+        display: none;
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #ffffff;
+        background-color: #2563eb;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .reset-btn:hover {
+        background-color: #1d4ed8;
+    }
+
+    .reset-btn:active {
+        transform: scale(0.96);
+    }
+
+    /* 手機版窄螢幕防重疊微調：避免左上角選單與右上角複製按鈕撞到中間標題 */
+    @media (max-width: 640px) {
+        .mode-controls {
+            position: static;
+            flex-direction: row;
+            margin-bottom: 12px;
+        }
+        .share-btn {
+            position: static;
+            margin-bottom: 12px;
+        }
+    }
   </style>
 </head>
 <body>
 
   <div class="fixed-background"></div>
-  <h1 class="top-left-title">蓮ノ空 每日歌曲猜謎</h1>
+  <h1 class="top-left-title">蓮ノ空 歌曲wordle</h1>
 
   <div class="scroll-wrapper">
     <main class="white-card">
+      <div class="mode-controls">
+        <select id="mode-select" class="mode-select">
+        <option value="daily">每日挑戰</option>
+        <option value="infinite">無限答題</option>
+        </select>
+        <button id="reset-btn" class="reset-btn">↻ 重置目前題目</button>
+      </div>
+
       <button id="share-btn" class="share-btn">分享成績</button>
-      <h2 class="card-header">你覺得是什麼歌呢？</h2>
+      <h2 class="card-header">壞心眼的沙知學姊把蓮之空歌曲集給弄亂了！<br>你能根據提示，一點一滴拼湊回去原本的歌曲嗎？</h2>
 
       <div id="win-banner" class="win-banner"></div><div id="lose-banner" class="lose-banner"></div>
 
@@ -320,11 +394,11 @@
           <div class="grid-header-cell">時期</div>
           <div class="grid-header-cell">人數</div>
           <div class="grid-header-cell">作詞</div>
-          <div class="grid-header-cell">作曲</div>
+          <div class="grid-header-cell">作曲編曲</div>
           <div class="grid-header-cell">傳統曲</div>
           <div class="grid-header-cell">Lyric Video</div>
-          <div class="grid-header-cell">曲長</div>     <!-- 新增 -->
-          <div class="grid-header-cell">BPM</div>      <!-- 新增 -->
+          <div class="grid-header-cell">曲長</div>    
+          <div class="grid-header-cell">BPM</div>      
           <div class="grid-header-cell">披露次數</div>
         </div>
         <!-- 動態插入的猜測結果列會放在這裡 -->
@@ -411,26 +485,742 @@
         times: 45,
         aliases: ["dododo"]
       },
-      /*{
+      {
         id: 6,
+        title: "永遠のEuphoria",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["KOMU"],
+        composer: ["オオヤギヒロオ"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 276,
+        bpm: 162,
+        times: 46,
+        aliases: []
+      },
+      {
+        id: 7,
         title: "Reflection in the mirror",
         unit: "スリーズブーケ",
+        era: "103期",
         membersCount: 2,
-        lyricist: "ケリー",
-        composer: "大熊淳生",
+        lyricist: ["ケリー"],
+        composer: ["桃宇アリサ", "めんま"],
+        dentou: "是",
+        lyricVideo: "無",
+        durationSec: 246,
+        bpm: 175,
+        times: 23,
+        aliases: ["鏡子", "反射"]
+      },
+      {
+        id: 8,
+        title: "フォーチュンムービー",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["桃宇アリサ", "めんま"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 218,
+        bpm: 110,
+        times: 7,
+        aliases: ["幸運電影"]
+      },
+      {
+        id: 9,
+        title: "Mix shake!!",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["川崎智哉"],
+        dentou: "是",
+        lyricVideo: "無",
+        durationSec: 248,
+        bpm: 174,
+        times: 21,
+        aliases: ["七連"]
+      },
+      {
+        id: 10,
+        title: "Sparkly Spot",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["渡辺拓也"],
+        dentou: "是",
+        lyricVideo: "無",
+        durationSec: 188,
+        bpm: 176,
+        times: 25,
+        aliases: ["SS"]
+      },
+      {
+        id: 11,
+        title: "ツキマカセ",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["福田陽司"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 251,
+        bpm: 110,
+        times: 7,
+        aliases: ["寄情明月"]
+      },
+      {
+        id: 12,
+        title: "希望的プリズム",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["水流雄一朗", "室屋優美" ,"Haruka Kato"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 257,
+        bpm: 131,
+        times: 4,
+        aliases: ["希望菱鏡"]
+      },
+      {
+        id: 13,
+        title: "スケイプゴート",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["Hiroki Sagawa (Relic Lyric, inc.)", "武田城以"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 249,
+        bpm: 97,
+        times: 10,
+        aliases: ["替罪羊"]
+      },
+      {
+        id: 14,
+        title: "謳歌爛漫",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["小野寺祐輔（Arte Refact）", "河合泰志（Arte Refact）"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 218,
+        bpm: 104,
+        times: 11,
+        aliases: ["替罪羊"]
+      },
+      {
+        id: 15,
+        title: "Holiday∞Holiday",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["桃宇アリサ", "めんま"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 256,
+        bpm: 135,
+        times: 32,
+        aliases: ["無限假日"]
+      },
+      {
+        id: 16,
+        title: "Tragic Drops",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["Kanata Okajima", "Hayato Yamamoto"],
+        dentou: "是",
+        lyricVideo: "有",
+        durationSec: 224,
+        bpm: 110,
+        times: 22,
+        aliases: []
+      },
+      {
+        id: 17,
+        title: "DEEPNESS",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 4,
+        lyricist: ["桃宇アリサ"],
+        composer: ["古河 夕", "EFFY"],
         dentou: "否",
         lyricVideo: "有",
         durationSec: 263,
-        bpm: 175,
-        times: 33,
-        aliases: ["reflection"]
-      }*/
+        bpm: 136,
+        times: 20,
+        aliases: []
+      },
+      {
+        id: 18,
+        title: "Kawaii no susume",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["佐藤厚仁", "Kijibato"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 239,
+        bpm: 132,
+        times: 5,
+        aliases: ["可愛推薦"]
+      },
+      {
+        id: 19,
+        title: "眩耀夜行",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["小野寺祐輔（Arte Refact）", "脇 眞富（Arte Refact）"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 245,
+        bpm: 158,
+        times: 26,
+        aliases: []
+      },
+      {
+        id: 20,
+        title: "ジブンダイアリー",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["栗原 暁（Jazzin'park）", "前田 佑"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 159,
+        bpm: 204,
+        times: 5,
+        aliases: []
+      },
+      {
+        id: 21,
+        title: "Mirage Voyage",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["Kanata Okajima", "Hayato Yamamoto"],
+        dentou: "是",
+        lyricVideo: "有",
+        durationSec: 250,
+        bpm: 130,
+        times: 20,
+        aliases: []
+      },
+      {
+        id: 22,
+        title: "夏めきペイン",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["指原莉乃"],
+        composer: ["栗原 暁（Jazzin'park）", "前田 佑", "門脇大輔"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 203,
+        bpm: 188,
+        times: 22,
+        aliases: ["夏痛"]
+      },
+      {
+        id: 23,
+        title: "Yup! Yup! Yup!",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["Kanata Okajima"],
+        composer: ["Kanata Okajima", "ArmySlick"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 217,
+        bpm: 170,
+        times: 11,
+        aliases: []
+      },
+      {
+        id: 24,
+        title: "ココン東西",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["Ryu"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 190,
+        bpm: 160,
+        times: 27,
+        aliases: []
+      },
+      {
+        id: 25,
+        title: "残陽",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["小野寺祐輔（Arte Refact）"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 220,
+        bpm: 118,
+        times: 6,
+        aliases: ["殘陽"]
+      },
+      {
+        id: 26,
+        title: "青春の輪郭",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["SHIBU"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 278,
+        bpm: 176,
+        times: 14,
+        aliases: []
+      },
+      {
+        id: 27,
+        title: "ハクチューアラモード",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ナユタン星人"],
+        composer: ["ナユタン星人"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 179,
+        bpm: 129,
+        times: 26,
+        aliases: []
+      },
+      {
+        id: 28,
+        title: "Dear my future",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["Joshua Leung", "不滅のアスカ"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 244,
+        bpm: 180,
+        times: 2,
+        aliases: ["6uc", "dmf"]
+      },
+      {
+        id: 29,
+        title: "パラレルダンサー",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["家原正樹"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 194,
+        bpm: 92,
+        times: 7,
+        aliases: ["平行舞者"]
+      },
+      {
+        id: 30,
+        title: "明日の空の僕たちへ",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["KOMU"],
+        composer: ["家原正樹"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 196,
+        bpm: 164,
+        times: 10,
+        aliases: []
+      },
+      {
+        id: 31,
+        title: "Legato",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["PA-NON"],
+        composer: ["浅利進吾", "山下洋介"],
+        dentou: "是",
+        lyricVideo: "無",
+        durationSec: 291,
+        bpm: 160,
+        times: 12,
+        aliases: []
+      },
+      {
+        id: 32,
+        title: "素顔のピクセル",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["桃宇アリサ", "めんま"],
+        dentou: "是",
+        lyricVideo: "無",
+        durationSec: 222,
+        bpm: 138,
+        times: 16,
+        aliases: ["素顏像素"]
+      },
+      {
+        id: 33,
+        title: "シュガーメルト",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["山下洋介"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 244,
+        bpm: 136,
+        times: 5,
+        aliases: []
+      },
+      {
+        id: 34,
+        title: "千変万華",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["大熊淳生（Arte Refact）"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 204,
+        bpm: 140,
+        times: 19,
+        aliases: []
+      },
+      {
+        id: 35,
+        title: "Take It Over",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["LiCu"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 226,
+        bpm: 150,
+        times: 24,
+        aliases: []
+      },
+      {
+        id: 36,
+        title: "飴色",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["Aira"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 188,
+        bpm: 126,
+        times: 4,
+        aliases: []
+      },
+      {
+        id: 37,
+        title: "KNOT",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["Kanata Okajima", "Hayato Yamamoto"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 214,
+        bpm: 174,
+        times: 32,
+        aliases: []
+      },
+      {
+        id: 38,
+        title: "アイデンティティ",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["大熊淳生（Arte Refact）"],
+        dentou: "是",
+        lyricVideo: "無",
+        durationSec: 197,
+        bpm: 156,
+        times: 29,
+        aliases: []
+      },
+      {
+        id: 39,
+        title: "天才なのかもしれない",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["戸嶋友祐"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 228,
+        bpm: 128,
+        times: 6,
+        aliases: []
+      },
+      {
+        id: 40,
+        title: "ノンフィクションヒーローショー",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["要田 健"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 216,
+        bpm: 180,
+        times: 27,
+        aliases: ["英雄秀"]
+      },
+      {
+        id: 41,
+        title: "Trick ＆ Cute",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["KOMU"],
+        composer: ["志村真白", "EFFY"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 232,
+        bpm: 122,
+        times: 11,
+        aliases: []
+      },
+      {
+        id: 42,
+        title: "ツバサ・ラ・リベルテ",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["桃宇アリサ"],
+        composer: ["山本玲史"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 297,
+        bpm: 177,
+        times: 8,
+        aliases: ["283"]
+      },
+      {
+        id: 43,
+        title: "Link to the FUTURE",
+        unit: "スリーズブーケ＆DOLLCHESTRA＆みらくらぱーく！",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["畑 亜貴"],
+        composer: ["LiCu", "古河 夕", "EFFY"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 299,
+        bpm: 91,
+        times: 12,
+        aliases: []
+      },
+      {
+        id: 44,
+        title: "Special Thanks",
+        unit: "スリーズブーケ",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ケリー"],
+        composer: ["めんま"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 206,
+        bpm: 170,
+        times: 11,
+        aliases: ["特別感謝"]
+      },
+      {
+        id: 45,
+        title: "青とシャボン",
+        unit: "DOLLCHESTRA",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["TATSUNE"],
+        composer: ["佐藤厚仁"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 253,
+        bpm: 127,
+        times: 7,
+        aliases: ["肥皂泡"]
+      },
+      {
+        id: 46,
+        title: "ミルク",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["桃宇アリサ", "めんま"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 292,
+        bpm: 158,
+        times: 7,
+        aliases: ["milk"]
+      },
+      {
+        id: 47,
+        title: "Colorfulness",
+        unit: "るりのとゆかいなつづりたち",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["PA-NON"],
+        composer: ["川崎智哉"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 214,
+        bpm: 152,
+        times: 9,
+        aliases: []
+      },
+      {
+        id: 48,
+        title: "ハッピー至上主義！",
+        unit: "かほめぐ♡じぇらーと",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["友清貴之", "EFFY"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 228,
+        bpm: 173,
+        times: 8,
+        aliases: ["快樂至上主義"]
+      },
+      {
+        id: 49,
+        title: "Pleasure Feather",
+        unit: "蓮ノ休日",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["Hayato Yamamoto"],
+        composer: ["山岸洸一", "要田 健"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 256,
+        bpm: 130,
+        times: 8,
+        aliases: []
+      },
+      {
+        id: 50,
+        title: "以心☆電信",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["Kijibato"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 220,
+        bpm: 152,
+        times: 13,
+        aliases: []
+      },
+      {
+        id: 51,
+        title: "BANG YOU グラビティ",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["山本玲史"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 211,
+        bpm: 180,
+        times: 5,
+        aliases: []
+      },
+      {
+        id: 52,
+        title: "マハラジャンボリー",
+        unit: "みらくらぱーく！",
+        era: "103期",
+        membersCount: 2,
+        lyricist: ["ろさ"],
+        composer: ["サクマリョウ"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 211,
+        bpm: 152,
+        times: 7,
+        aliases: ["印度曲"]
+      },
+      {
+        id: 53,
+        title: "抱きしめる花びら",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["Kanata Okajima"],
+        composer: ["Kanata Okajima", "Hayato Yamamoto"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 299,
+        bpm: 79,
+        times: 7,
+        aliases: []
+      },
+      {
+        id: 54,
+        title: "STEP UP !",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "103期",
+        membersCount: 6,
+        lyricist: ["山岸洸一"],
+        composer: ["山岸洸一"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 247,
+        bpm: 93,
+        times: 14,
+        aliases: []
+      }
     ];
-
-    // 2. 設定本題的固定答案（這裡預設指定 id: 3「水彩世界」，也可改成隨機抽取）
-    // ==========================================
-    // 每日 12:00 換題核心邏輯
-    // ==========================================
 
     // 1. 取得目前的「遊戲日編號」（以台灣/日本標準時間中午 12:00 為換日線）
     function getDailySeed() {
@@ -460,7 +1250,6 @@
 
     // 設定今日固定答案
     const CURRENT_DAY_SEED = getDailySeed();
-    const TARGET_SONG = getDailySong(SONG_DATA);
     const MAX_ATTEMPTS = 5; // 設定最多猜 5 次  
     const guessEmojiHistory = []; // 儲存每一回合的 Emoji 字串，例如 "⬜⬜🟨🟩🟩🟩"
 
@@ -473,6 +1262,15 @@
     const attemptsDisplay = document.getElementById("attempts-display");
     const loseBanner = document.getElementById("lose-banner");
     const shareBtn = document.getElementById("share-btn");
+
+    let currentMode = "daily"; // "daily" 或 "infinite"
+    let targetSong = getDailySong(SONG_DATA); // 預設為今日題目
+    let lastInfiniteSongId = null; // 記錄無限模式上一題 ID，避免連續兩題抽到同一首
+
+    const modeSelect = document.getElementById("mode-select");
+    const resetBtn = document.getElementById("reset-btn");
+    const cardHeader = document.getElementById("card-header");
+    const timerEl = document.getElementById("countdown-timer");
 
     let currentMatches = [];
     let activeIndex = -1;
@@ -588,11 +1386,11 @@
     }
 
     function getTodayDateString() {
-  const now = new Date();
-  const TIMEZONE_OFFSET_HOURS = 9; // 與你的 getDailySeed() 保持一致（9=日本時間, 8=台灣時間）
-  const localTime = new Date(now.getTime() + TIMEZONE_OFFSET_HOURS * 60 * 60 * 1000);
-  return localTime.toISOString().split("T")[0];
-}
+        const now = new Date();
+        const TIMEZONE_OFFSET_HOURS = 8; // 與你的 getDailySeed() 保持一致（9=日本時間, 8=台灣時間）
+        const localTime = new Date(now.getTime() + TIMEZONE_OFFSET_HOURS * 60 * 60 * 1000);
+        return localTime.toISOString().split("T")[0];
+    }
 
     // 2. 計算單次猜測的 Emoji 序列（對應你表格中的每個條件欄位）
     function buildRowEmoji(guessedSong) {
@@ -609,14 +1407,14 @@
             return isPartial ? "🟨" : "⬜";
         };
 
-        emojis.push(exactEmoji(guessedSong.era, TARGET_SONG.era));                 
-        emojis.push(exactEmoji(guessedSong.membersCount, TARGET_SONG.membersCount)); 
-        emojis.push(exactEmoji(guessedSong.lyricist, TARGET_SONG.lyricist));         
-        emojis.push(exactEmoji(guessedSong.dentou, TARGET_SONG.dentou));         
-        emojis.push(exactEmoji(guessedSong.lyricVideo, TARGET_SONG.lyricVideo));         
-        emojis.push(exactEmoji(guessedSong.era, TARGET_SONG.era));
-        emojis.push(exactEmoji(guessedSong.bpm, TARGET_SONG.bpm));        
-        emojis.push(exactEmoji(guessedSong.times, TARGET_SONG.times));       
+        emojis.push(exactEmoji(guessedSong.era, targetSong.era));                 
+        emojis.push(exactEmoji(guessedSong.membersCount, targetSong.membersCount)); 
+        emojis.push(exactEmoji(guessedSong.lyricist, targetSong.lyricist));         
+        emojis.push(exactEmoji(guessedSong.dentou, targetSong.dentou));         
+        emojis.push(exactEmoji(guessedSong.lyricVideo, targetSong.lyricVideo));         
+        emojis.push(exactEmoji(guessedSong.era, targetSong.era));
+        emojis.push(exactEmoji(guessedSong.bpm, targetSong.bpm));        
+        emojis.push(exactEmoji(guessedSong.times, targetSong.times));       
 
         return emojis.join("");
     }
@@ -687,47 +1485,52 @@
             </div>`
             : `<div class="grid-cell cell-song-title">${song.title}</div>`;
 
-        // 依照你目前的欄位順序組合（傳入 TARGET_SONG 時，所有欄位都會自動判定為一致並套用 .cell-match）
+        // 依照你目前的欄位順序組合（傳入 targetSong 時，所有欄位都會自動判定為一致並套用 .cell-match）
         row.innerHTML = `
             ${titleCellHtml}
-            ${renderExactCell(song.era, TARGET_SONG.era)}
-            ${renderExactCell(song.membersCount, TARGET_SONG.membersCount, n => `${n} 人`)}
-            ${renderArrayCell(song.lyricist, TARGET_SONG.lyricist)}
-            ${renderArrayCell(song.composer, TARGET_SONG.composer)}
-            ${renderExactCell(song.dentou, TARGET_SONG.dentou)}
-            ${renderExactCell(song.lyricVideo, TARGET_SONG.lyricVideo)}
-            ${renderNumberCell(song.durationSec, TARGET_SONG.durationSec, formatTime)}
-            ${renderNumberCell(song.bpm, TARGET_SONG.bpm, n => `${n}`)}
-            ${renderNumberCell(song.times, TARGET_SONG.times, n => `${n}`)}
+            ${renderExactCell(song.era, targetSong.era)}
+            ${renderExactCell(song.membersCount, targetSong.membersCount, n => `${n} 人`)}
+            ${renderArrayCell(song.lyricist, targetSong.lyricist)}
+            ${renderArrayCell(song.composer, targetSong.composer)}
+            ${renderExactCell(song.dentou, targetSong.dentou)}
+            ${renderExactCell(song.lyricVideo, targetSong.lyricVideo)}
+            ${renderNumberCell(song.durationSec, targetSong.durationSec, formatTime)}
+            ${renderNumberCell(song.bpm, targetSong.bpm, n => `${n}`)}
+            ${renderNumberCell(song.times, targetSong.times, n => `${n}`)}
         `;
 
         rowsContainer.prepend(row);
     }
 
     // 3. 核心功能：選定歌曲後，生成一列條件比對卡片
-    function submitGuess(guessedSong) {
+    function submitGuess(guessedSong, shouldSave=true) {
         if (guessedIds.size >= MAX_ATTEMPTS) return;
 
         guessedIds.add(guessedSong.id);
         guessEmojiHistory.push(buildRowEmoji(guessedSong));
         updateAttemptsUI(); // 每次猜測後更新剩餘次數
-        //if (shouldSave) saveTodayProgress(); // 若有搭配 localStorage 存檔
+
+        if (shouldSave && currentMode === "daily") {
+            saveTodayProgress();
+        }
 
         inputEl.value = "";
         closeList();
         
         appendSongRow(guessedSong, false);
 
-        if (guessedSong.id === TARGET_SONG.id) {
-            winBanner.textContent = `恭喜答對！正確答案是《${TARGET_SONG.title}》`;
+        if (guessedSong.id === targetSong.id) {
+            winBanner.textContent = `恭喜答對！正確答案是《${targetSong.title}》`;
             winBanner.style.display = "block";
-            lockGame("本題已完成，明天再來挑戰！");
+            if(currentMode === "daily") lockGame("本題已完成，明天再來挑戰！");
+            else lockGame("本題已完成，請重置！");
         }else if (guessedIds.size >= MAX_ATTEMPTS) {
             // 情況 B：5 次都沒猜中，公布答案並結束本回合
-            loseBanner.textContent = `次數已用盡！今日正確答案是《${TARGET_SONG.title}》`;
+            loseBanner.textContent = `次數已用盡！今日正確答案是《${targetSong.title}》`;
             loseBanner.style.display = "block";
-            appendSongRow(TARGET_SONG, true);
-            lockGame("今日次數已用盡，明天再來挑戰！");
+            appendSongRow(targetSong, true);
+            if(currentMode === "daily") lockGame("今日次數已用盡，明天再來挑戰！");
+            else lockGame("次數已用盡，請重置！");
         }
     }
 
@@ -749,15 +1552,18 @@
 
     shareBtn.addEventListener("click", async () => {
         const dateStr = getTodayDateString();
-        const isWin = guessedIds.has(TARGET_SONG.id);
+        const isWin = guessedIds.has(targetSong.id);
         // 猜中顯示實際次數（例如 3/5），沒猜中顯示 X/5
         const scoreText = isWin ? `${guessedIds.size}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`;
         
         // 組合分享文字（若不需要顯示網址，可將最後一行移除）
+        const titlePrefix = currentMode === "daily"
+            ? `蓮ノ空 歌曲猜謎  ${getTodayDateString()}`
+            : `蓮ノ空 歌曲猜謎 (無限答題)`;
         const shareLines = [
-            `蓮ノ空 歌曲猜謎  ${dateStr} ${scoreText}`,
+            `${titlePrefix} ${scoreText}`,
             ...guessEmojiHistory,
-            window.location.href // 自動附上你的 GitHub Pages 網址方便分享
+            window.location.href
         ];
         const shareText = shareLines.join("\n");
 
@@ -785,6 +1591,89 @@
             shareBtn.style.display = "inline-block";
         }
     }
+
+    // 儲存今日已猜過的歌曲 ID 列表
+    function saveTodayProgress() {
+        const storageKey = `quiz_progress_${CURRENT_DAY_SEED}`;
+        localStorage.setItem(storageKey, JSON.stringify([...guessedIds]));
+    }
+
+    // 網頁載入時還原今日已猜過的紀錄
+    function restoreTodayProgress() {
+        const storageKey = `quiz_progress_${CURRENT_DAY_SEED}`;
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+            const savedIds = JSON.parse(saved);
+            savedIds.forEach(id => {
+            const song = SONG_DATA.find(s => s.id === id);
+            if (song) submitGuess(song, false); // 第二個參數 false 代表還原時不重複寫入 storage
+            });
+        }
+    }
+
+    function getRandomInfiniteSong() {
+        if (SONG_DATA.length <= 1) return SONG_DATA[0];
+        let candidate;
+        do {
+            candidate = SONG_DATA[Math.floor(Math.random() * SONG_DATA.length)];
+        } while (candidate.id === lastInfiniteSongId);
+        lastInfiniteSongId = candidate.id;
+        return candidate;
+    }
+
+        // 2. 清空目前畫面上的所有猜測紀錄與勝負提示（切換模式或按重置時呼叫）
+    function clearBoardUI() {
+        guessedIds.clear();
+        guessEmojiHistory.length = 0;
+        rowsContainer.innerHTML = "";
+        updateAttemptsUI();
+
+        winBanner.style.display = "none";
+        loseBanner.style.display = "none";
+        if (shareBtn) shareBtn.style.display = "none";
+
+        inputEl.disabled = false;
+        inputEl.value = "";
+        inputEl.placeholder = "輸入歌名、小組或簡稱...";
+        closeList();
+    }
+
+        // 3. 切換模式的核心函式
+    function switchMode(newMode) {
+        currentMode = newMode;
+        clearBoardUI();
+
+        if (currentMode === "daily") {
+            // 切回每日挑戰
+            resetBtn.style.display = "none";
+            if (cardHeader) cardHeader.textContent = "每日歌曲條件猜謎";
+            if (timerEl) timerEl.style.display = "block";
+
+            targetSong = getDailySong(SONG_DATA);
+            restoreTodayProgress(); // 還原今天的每日挑戰紀錄
+        } else {
+            // 切換到無限答題
+            resetBtn.style.display = "inline-block";
+            if (cardHeader) cardHeader.textContent = "無限答題模式";
+            if (timerEl) timerEl.style.display = "none"; // 無限模式隱藏倒數計時
+
+            targetSong = getRandomInfiniteSong();
+        }
+    }
+
+        // 監聽下拉選單切換
+    modeSelect.addEventListener("change", (e) => {
+        switchMode(e.target.value);
+    });
+
+        // 監聽「重置目前題目」按鈕（重新抽一題並清空表格）
+    resetBtn.addEventListener("click", () => {
+        clearBoardUI();
+        targetSong = getRandomInfiniteSong();
+    });
+
+    restoreTodayProgress();
+    
   </script>
 </body>
 </html>
