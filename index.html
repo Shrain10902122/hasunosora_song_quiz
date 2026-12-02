@@ -1,1 +1,255 @@
-<h1>Hello World</h1>
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自動補全輸入框元件</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #18181b;
+      color: #f4f4f5;
+      display: flex;
+      justify-content: center;
+      padding-top: 80px;
+      margin: 0;
+    }
+
+    /* 1. 外層容器必須設為 relative，作為下拉選單的定位基準 */
+    .autocomplete-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* 2. 輸入框樣式 */
+    .autocomplete-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      color: #fff;
+      background-color: #27272a;
+      border: 2px solid #3f3f46;
+      border-radius: 8px;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+
+    .autocomplete-input:focus {
+      border-color: #3b82f6;
+    }
+
+    /* 當選單展開時，把輸入框下方圓角變平，視覺上連成一體 */
+    .autocomplete-input.open {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    /* 3. 下拉選單容器 */
+    .suggestions-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      background-color: #27272a;
+      border: 2px solid #3b82f6;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none; /* 預設隱藏 */
+    }
+
+    /* 4. 單一選項樣式 */
+    .suggestion-item {
+      padding: 10px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #3f3f46;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    /* 滑鼠懸停或鍵盤選取時的反白狀態 */
+    .suggestion-item:hover,
+    .suggestion-item.highlighted {
+      background-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .suggestion-sub {
+      font-size: 12px;
+      opacity: 0.75;
+    }
+
+    /* 關鍵字高亮樣式 */
+    .match-highlight {
+      font-weight: bold;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="autocomplete-wrapper" id="search-container">
+    <input 
+      type="text" 
+      id="song-input" 
+      class="autocomplete-input" 
+      placeholder="輸入歌名、團體或簡稱..." 
+      autocomplete="off"
+    >
+    <ul id="suggestions-list" class="suggestions-list"></ul>
+  </div>
+
+  <script>
+    // 資料庫：除了主要顯示名稱，也可加入 aliases (別名/簡稱) 提升搜尋體驗
+    const SONG_DATA = [
+      { title: "Dream Believers", sub: "蓮ノ空女学院スクールアイドルクラブ", aliases: ["db", "蓮之空"] },
+      { title: "On your mark", sub: "蓮ノ空女学院スクールアイドルクラブ", aliases: ["oym"] },
+      { title: "永遠のEuphoria", sub: "蓮ノ空女学院スクールアイドルクラブ", aliases: ["euphoria"] },
+      { title: "水彩世界", sub: "スリーズブーケ", aliases: ["cerise bouquet", "花帆", "梢"] },
+      { title: "AWOKE", sub: "DOLLCHESTRA", aliases: ["沙耶香", "綴理"] },
+      { title: "ド！ド！ド！", sub: "みらくらぱーく！", aliases: ["dododo", "瑠璃乃", "慈"] },
+      { title: "Snow halation", sub: "μ's", aliases: ["雪halation", "sh"] },
+      { title: "僕らは今のなかで", sub: "μ's", aliases: ["bokura"] }
+    ];
+
+    const inputEl = document.getElementById("song-input");
+    const listEl = document.getElementById("suggestions-list");
+    
+    let currentMatches = []; // 目前篩選出的結果
+    let activeIndex = -1;    // 目前鍵盤選取的項目索引 (-1 代表未選取)
+
+    // 1. 監聽文字輸入事件
+    inputEl.addEventListener("input", () => {
+      const query = inputEl.value.trim();
+      activeIndex = -1; // 每次重新輸入都重置鍵盤選取位置
+
+      if (!query) {
+        closeList();
+        return;
+      }
+
+      const lowerQuery = query.toLowerCase();
+
+      // 過濾符合條件的項目（比對歌名、副標、別名）
+      currentMatches = SONG_DATA.filter(item => {
+        const matchTitle = item.title.toLowerCase().includes(lowerQuery);
+        const matchSub = item.sub.toLowerCase().includes(lowerQuery);
+        const matchAlias = item.aliases && item.aliases.some(a => a.toLowerCase().includes(lowerQuery));
+        return matchTitle || matchSub || matchAlias;
+      });
+
+      renderList(currentMatches, query);
+    });
+
+    // 2. 渲染下拉列表
+    function renderList(matches, rawQuery) {
+      listEl.innerHTML = "";
+
+      if (matches.length === 0) {
+        closeList();
+        return;
+      }
+
+      matches.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.className = "suggestion-item";
+        
+        // 標記符合的文字（簡單防 XSS 處理）
+        const highlightedTitle = highlightMatch(item.title, rawQuery);
+
+        li.innerHTML = `
+          <span>${highlightedTitle}</span>
+          <span class="suggestion-sub">${item.sub}</span>
+        `;
+
+        // 使用 mousedown 而非 click，避免輸入框的 blur 事件比 click 先觸發導致選單提前關閉
+        li.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          selectItem(item);
+        });
+
+        listEl.appendChild(li);
+      });
+
+      listEl.style.display = "block";
+      inputEl.classList.add("open");
+    }
+
+    // 3. 鍵盤操作支援 (上下方向鍵、Enter、Esc)
+    inputEl.addEventListener("keydown", (e) => {
+      const items = listEl.querySelectorAll(".suggestion-item");
+      if (listEl.style.display === "none" || items.length === 0) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault(); // 防止游標跑到輸入框最右邊
+        activeIndex = (activeIndex + 1) % items.length;
+        updateHighlight(items);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault(); // 防止游標跑到輸入框最左邊
+        activeIndex = (activeIndex - 1 + items.length) % items.length;
+        updateHighlight(items);
+      } else if (e.key === "Enter") {
+        if (activeIndex >= 0 && activeIndex < currentMatches.length) {
+          e.preventDefault(); // 防止觸發表單送出
+          selectItem(currentMatches[activeIndex]);
+        }
+      } else if (e.key === "Escape") {
+        closeList();
+      }
+    });
+
+    // 更新鍵盤選取的高亮樣式並自動捲動可視區域
+    function updateHighlight(items) {
+      items.forEach((el, idx) => {
+        if (idx === activeIndex) {
+          el.classList.add("highlighted");
+          el.scrollIntoView({ block: "nearest" });
+        } else {
+          el.classList.remove("highlighted");
+        }
+      });
+    }
+
+    // 4. 確認選擇某個選項
+    function selectItem(item) {
+      inputEl.value = item.title;
+      closeList();
+      // 這裡可以觸發後續動作，例如：自動驗證猜歌答案
+      console.log("使用者選擇了：", item);
+    }
+
+    // 關閉選單
+    function closeList() {
+      listEl.style.display = "none";
+      inputEl.classList.remove("open");
+      activeIndex = -1;
+    }
+
+    // 點擊輸入框外部時關閉選單
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#search-container")) {
+        closeList();
+      }
+    });
+
+    // 輔助函式：將輸入的關鍵字加上底線強調
+    function highlightMatch(text, query) {
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQuery})`, "gi");
+      return text.replace(regex, '<span class="match-highlight">$1</span>');
+    }
+  </script>
+</body>
+</html>
