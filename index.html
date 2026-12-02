@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>蓮ノ空 歌曲條件猜謎</title>
+  <title>蓮ノ空 歌曲猜謎</title>
   <style>
     * {
       box-sizing: border-box;
@@ -24,7 +24,6 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      /* 請替換為你的圖片路徑，例如 url('./assets/bg.jpg') */
       background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), 
                         url('./assets/bg.jpg');
       background-size: cover;
@@ -156,12 +155,12 @@
     }
 
     /* 表頭與每一列資料都使用相同的 Grid 欄位比例 */
+    /* 改為 10 欄：歌名 | 人數 | 作詞 | 作曲 | 傳統曲 | Lyric Video | 曲長 | BPM | 披露次數 */
     .guess-grid-row {
       display: grid;
-      /* 欄位：猜測的歌曲(較寬) | 演唱單位 | 人數 | 作詞 | 作曲 | 編曲 | 收錄專輯/期別 */
-      grid-template-columns: 1.5fr 1.2fr 0.8fr 1fr 1fr 1fr 1fr;
+      grid-template-columns: 1.5fr 0.8fr 1fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr;
       gap: 8px;
-      min-width: 780px;
+      min-width: 1080px; /* 依總欄位數拉寬，窄螢幕會自動出現橫向捲動條 */
       margin-bottom: 10px;
     }
 
@@ -218,6 +217,11 @@
       color: #4b5563;
     }
 
+    .cell-partial {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
     .cell-value {
       font-weight: 600;
       margin-bottom: 4px;
@@ -270,12 +274,14 @@
         <!-- 表頭 -->
         <div class="guess-grid-row">
           <div class="grid-header-cell">猜測的歌曲</div>
-          <div class="grid-header-cell">演唱單位</div>
-          <div class="grid-header-cell">演唱人數</div>
+          <div class="grid-header-cell">人數</div>
           <div class="grid-header-cell">作詞</div>
           <div class="grid-header-cell">作曲</div>
-          <div class="grid-header-cell">編曲</div>
-          <div class="grid-header-cell">期別</div>
+          <div class="grid-header-cell">傳統曲</div>
+          <div class="grid-header-cell">Lyric Video</div>
+          <div class="grid-header-cell">曲長</div>     <!-- 新增 -->
+          <div class="grid-header-cell">BPM</div>      <!-- 新增 -->
+          <div class="grid-header-cell">披露次數</div>
         </div>
         <!-- 動態插入的猜測結果列會放在這裡 -->
         <div id="guess-rows-container"></div>
@@ -289,69 +295,82 @@
       {
         id: 1,
         title: "Dream Believers",
-        unit: "蓮ノ空女学院スクールアイドルクラブ",
         membersCount: 6,
-        lyricist: "畑亜貴",
-        composer: "渡辺拓也",
-        arranger: "渡辺拓也",
-        era: "103期",
-        aliases: ["db", "蓮之空"]
+        lyricist: ["畑亜貴"],
+        composer: ["渡辺拓也"],
+        dentou: "是",
+        lyricVideo: "有",
+        durationSec: 317, 
+        bpm: 162,
+        times: 70,
+        aliases: ["db"]
       },
       {
         id: 2,
         title: "On your mark",
-        unit: "蓮ノ空女学院スクールアイドルクラブ",
         membersCount: 6,
-        lyricist: "Kanata Okajima",
-        composer: "EFFY",
-        arranger: "EFFY",
-        era: "103期",
+        lyricist: ["Kanata Okajima", "Hayato Yamamoto"],
+        composer: ["EFFY"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 236, 
+        bpm: 154,
+        times: 33,
         aliases: ["oym"]
       },
       {
         id: 3,
         title: "水彩世界",
-        unit: "スリーズブーケ",
         membersCount: 2,
-        lyricist: "ケリー",
-        composer: "栗原暁 / 久保田真悟",
-        arranger: "久保田真悟",
-        era: "103期",
-        aliases: ["cerise bouquet", "花帆", "梢"]
+        lyricist: ["ケリー"],
+        composer: ["栗原暁", "久保田真悟"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 216,
+        bpm: 160,
+        times: 29,
+        aliases: []
       },
       {
         id: 4,
         title: "AWOKE",
-        unit: "DOLLCHESTRA",
         membersCount: 2,
-        lyricist: "TATSUNE",
-        composer: "Kanata Okajima / Hayato Yamamoto",
-        arranger: "Hayato Yamamoto",
-        era: "103期",
-        aliases: ["沙耶香", "綴理"]
+        lyricist: ["TATSUNE"],
+        composer: ["Kanata Okajima", "Hayato Yamamoto"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 182,
+        bpm: 150,
+        times: 29,
+        aliases: []
       },
       {
         id: 5,
         title: "ド！ド！ド！",
-        unit: "みらくらぱーく！",
         membersCount: 2,
-        lyricist: "ろさ",
-        composer: "みぞれ",
-        arranger: "みぞれ",
-        era: "103期",
-        aliases: ["dododo", "瑠璃乃", "慈"]
+        lyricist: ["ろさ"],
+        composer: ["みぞれ"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 267,
+        bpm: 197,
+        times: 45,
+        aliases: ["dododo"]
       },
-      {
+      /*{
         id: 6,
         title: "Reflection in the mirror",
         unit: "スリーズブーケ",
         membersCount: 2,
         lyricist: "ケリー",
         composer: "大熊淳生",
-        arranger: "大熊淳生",
-        era: "103期",
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 263,
+        bpm: 175,
+        times: 33,
         aliases: ["reflection"]
-      }
+      }*/
     ];
 
     // 2. 設定本題的固定答案（這裡預設指定 id: 3「水彩世界」，也可改成隨機抽取）
@@ -449,64 +468,89 @@
 
     // 3. 核心功能：選定歌曲後，生成一列條件比對卡片
     function submitGuess(guessedSong) {
-      guessedIds.add(guessedSong.id);
-      inputEl.value = "";
-      closeList();
+  guessedIds.add(guessedSong.id);
+  inputEl.value = "";
+  closeList();
+  tableContainer.style.display = "block";
 
-      // 顯示表格區塊
-      tableContainer.style.display = "block";
+  const row = document.createElement("div");
+  row.className = "guess-grid-row";
 
-      // 建立一列新的橫向網格
-      const row = document.createElement("div");
-      row.className = "guess-grid-row";
+  // 類型 A：一般文字精準比對
+  const renderExactCell = (val, targetVal) => {
+    const isMatch = val === targetVal;
+    return `
+      <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
+        <div class="cell-value">${val}</div>
+        <div class="cell-status">${isMatch ? "✓ 一致" : "✕ 不一致"}</div>
+      </div>
+    `;
+  };
 
-      // 輔助函式：產生單一條件方塊的 HTML
-      const createCell = (displayValue, isMatch) => {
-        const statusClass = isMatch ? "cell-match" : "cell-mismatch";
-        const statusText = isMatch ? "✓ 一致" : "✕ 不一致";
-        return `
-          <div class="grid-cell ${statusClass}">
-            <div class="cell-value">${displayValue}</div>
-            <div class="cell-status">${statusText}</div>
-          </div>
-        `;
-      };
+  // 類型 B：陣列部分比對（適用於「演唱成員」或「多位作詞/作曲」）
+  const renderArrayCell = (arr, targetArr) => {
+    const displayStr = arr.join("、");
+    const isExact = arr.length === targetArr.length && arr.every(v => targetArr.includes(v));
+    const isPartial = !isExact && arr.some(v => targetArr.includes(v));
 
-      // 比對各項條件是否與 TARGET_SONG 一致
-      const isUnitMatch = guessedSong.unit === TARGET_SONG.unit;
-      const isCountMatch = guessedSong.membersCount === TARGET_SONG.membersCount;
-      const isLyricistMatch = guessedSong.lyricist === TARGET_SONG.lyricist;
-      const isComposerMatch = guessedSong.composer === TARGET_SONG.composer;
-      const isArrangerMatch = guessedSong.arranger === TARGET_SONG.arranger;
-      const isEraMatch = guessedSong.era === TARGET_SONG.era;
-
-      // 人數若不一致，額外提示「偏多」或「偏少」
-      let countDisplay = `${guessedSong.membersCount} 人`;
-      if (!isCountMatch) {
-        countDisplay += guessedSong.membersCount > TARGET_SONG.membersCount ? " (↓偏多)" : " (↑偏少)";
-      }
-
-      row.innerHTML = `
-        <div class="grid-cell cell-song-title">${guessedSong.title}</div>
-        ${createCell(guessedSong.unit, isUnitMatch)}
-        ${createCell(countDisplay, isCountMatch)}
-        ${createCell(guessedSong.lyricist, isLyricistMatch)}
-        ${createCell(guessedSong.composer, isComposerMatch)}
-        ${createCell(guessedSong.arranger, isArrangerMatch)}
-        ${createCell(guessedSong.era, isEraMatch)}
-      `;
-
-      // 將最新猜測插在表格最上方（方便連續猜題時直接對照）
-      rowsContainer.prepend(row);
-
-      // 判斷是否完全猜中正確答案
-      if (guessedSong.id === TARGET_SONG.id) {
-        winBanner.textContent = `恭喜答對！正確答案就是《${TARGET_SONG.title}》（共猜了 ${guessedIds.size} 次）`;
-        winBanner.style.display = "block";
-        inputEl.disabled = true;
-        inputEl.placeholder = "本題已完成！";
-      }
+    let cls = "cell-mismatch";
+    let status = "✕ 不一致";
+    if (isExact) {
+      cls = "cell-match";
+      status = "✓ 完全一致";
+    } else if (isPartial) {
+      cls = "cell-partial";
+      status = "◐ 部分一致";
     }
+
+    return `
+      <div class="grid-cell ${cls}">
+        <div class="cell-value">${displayStr}</div>
+        <div class="cell-status">${status}</div>
+      </div>
+    `;
+  };
+
+  // 類型 C：數值高低比對（適用於「人數」、「BPM」、「曲長」）
+  const renderNumberCell = (num, targetNum, formatFn) => {
+    const isMatch = num === targetNum;
+    let hint = "✓ 一致";
+    if (!isMatch) {
+      hint = num > targetNum ? "↓ 偏高/偏長" : "↑ 偏低/偏短";
+    }
+    return `
+      <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
+        <div class="cell-value">${formatFn(num)}</div>
+        <div class="cell-status">${hint}</div>
+      </div>
+    `;
+  };
+
+  // 輔助：將秒數轉為 分:秒 格式（例如 235 -> 3:55）
+  const formatTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+
+  row.innerHTML = `
+    <div class="grid-cell cell-song-title">${guessedSong.title}</div>
+    ${renderExactCell(guessedSong.unit, TARGET_SONG.unit)}
+    ${renderNumberCell(guessedSong.membersCount, TARGET_SONG.membersCount, n => `${n} 人`)}
+    ${renderArrayCell(guessedSong.members, TARGET_SONG.members)}
+    ${renderExactCell(guessedSong.lyricist, TARGET_SONG.lyricist)}
+    ${renderExactCell(guessedSong.composer, TARGET_SONG.composer)}
+    ${renderExactCell(guessedSong.arranger, TARGET_SONG.arranger)}
+    ${renderNumberCell(guessedSong.durationSec, TARGET_SONG.durationSec, formatTime)}
+    ${renderNumberCell(guessedSong.bpm, TARGET_SONG.bpm, n => `${n}`)}
+    ${renderExactCell(guessedSong.era, TARGET_SONG.era)}
+  `;
+
+  rowsContainer.prepend(row);
+
+  if (guessedSong.id === TARGET_SONG.id) {
+    winBanner.textContent = `恭喜答對！正確答案就是《${TARGET_SONG.title}》（共猜了 ${guessedIds.size} 次）`;
+    winBanner.style.display = "block";
+    inputEl.disabled = true;
+    inputEl.placeholder = "本題已完成！";
+  }
+}
 
     function closeList() {
       listEl.style.display = "none";
