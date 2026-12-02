@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>蓮ノ空 猜歌挑戰</title>
+  <title>蓮ノ空 歌曲條件猜謎</title>
   <style>
     * {
       box-sizing: border-box;
@@ -24,16 +24,17 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      /* 請將下方的網址替換為你的本地圖片路徑，例如 url('./assets/bg.jpg') */
+      /* 請替換為你的圖片路徑，例如 url('./assets/bg.jpg') */
       background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), 
-                        url('./assets/bg.jpeg');
+                        url('./assets/bg.jpg');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      z-index: -1; /* 放在最底層 */
+      background-color: #374151; /* 圖片載入前的預設底色 */
+      z-index: -1;
     }
 
-    /* 2. 左上角標題（同樣固定在畫面上，若希望跟著網頁滑動可改為 position: absolute） */
+    /* 2. 左上角標題 */
     .top-left-title {
       position: fixed;
       top: 24px;
@@ -56,20 +57,17 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      /* 透過上方 padding 留出空間，讓背景圖與左上角標題能清楚露出來 */
       padding: 100px 20px 80px 20px;
     }
 
-    /* 4. 位於背景圖片上方的白色區域 */
+    /* 4. 白色主卡片（加寬以容納多欄屬性表格） */
     .white-card {
       width: 100%;
-      max-width: 560px;
+      max-width: 960px;
       background-color: rgba(255, 255, 255, 0.96);
       border-radius: 16px;
       padding: 32px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-      /* 測試滑動效果：若內容較多，整個白色區域會隨著頁面自然上下捲動，而背景不動 */
-      min-height: 600px; 
     }
 
     .card-header {
@@ -81,10 +79,12 @@
       text-align: center;
     }
 
-    /* 5. 自動補全文字輸入框樣式（針對白底調整配色） */
+    /* 5. 自動補全輸入框 */
     .autocomplete-wrapper {
       position: relative;
       width: 100%;
+      max-width: 520px;
+      margin: 0 auto 28px auto;
     }
 
     .autocomplete-input {
@@ -138,89 +138,236 @@
       color: #1f2937;
     }
 
-    .suggestion-item:last-child {
-      border-bottom: none;
-    }
-
-    .suggestion-item:hover,
-    .suggestion-item.highlighted {
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover, .suggestion-item.highlighted {
       background-color: #eff6ff;
       color: #1d4ed8;
     }
+    .suggestion-sub { font-size: 12px; color: #6b7280; }
+    .match-highlight { font-weight: 700; color: #2563eb; }
 
-    .suggestion-sub {
-      font-size: 12px;
-      color: #6b7280;
+    /* =========================================
+       6. 屬性比對方塊表格樣式（仿截圖卡片風格）
+       ========================================= */
+    .table-scroll-container {
+      width: 100%;
+      overflow-x: auto; /* 手機版若欄位太寬可橫向滑動 */
+      padding-bottom: 8px;
     }
 
-    .match-highlight {
+    /* 表頭與每一列資料都使用相同的 Grid 欄位比例 */
+    .guess-grid-row {
+      display: grid;
+      /* 欄位：猜測的歌曲(較寬) | 演唱單位 | 人數 | 作詞 | 作曲 | 編曲 | 收錄專輯/期別 */
+      grid-template-columns: 1.5fr 1.2fr 0.8fr 1fr 1fr 1fr 1fr;
+      gap: 8px;
+      min-width: 780px;
+      margin-bottom: 10px;
+    }
+
+    /* 表頭樣式（淺灰底） */
+    .grid-header-cell {
+      background-color: #eef2f6;
+      color: #475569;
       font-weight: 700;
-      color: #2563eb;
+      font-size: 0.9rem;
+      padding: 12px 8px;
+      border-radius: 6px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* 示意用的下方內容區塊（用來展示上下滑動時背景固定的效果） */
-    .demo-content {
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid #e5e7eb;
+    /* 內容方塊共用樣式 */
+    .grid-cell {
+      min-height: 92px;
+      padding: 12px 8px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 第一欄：歌曲名稱方塊（固定淺灰底） */
+    .cell-song-title {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* 條件一致（截圖中的柔和薄荷綠） */
+    .cell-match {
+      background-color: #d1e7dd;
+      color: #14532d;
+    }
+
+    /* 條件不一致（柔和淺灰或淺紅，此處採高辨識度淺灰底） */
+    .cell-mismatch {
+      background-color: #f3f4f6;
       color: #4b5563;
-      font-size: 0.95rem;
-      line-height: 1.6;
+    }
+
+    .cell-value {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cell-status {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    /* 猜中提示橫幅 */
+    .win-banner {
+      display: none;
+      margin: 0 auto 20px auto;
+      max-width: 520px;
+      padding: 14px 20px;
+      background-color: #d1e7dd;
+      color: #14532d;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
 
-  <!-- 層級 1：固定在最底層的背景圖片 -->
   <div class="fixed-background"></div>
+  <h1 class="top-left-title">蓮ノ空 歌曲條件猜謎</h1>
 
-  <!-- 層級 2：左上角標題 -->
-  <h1 class="top-left-title">蓮ノ空 猜歌挑戰</h1>
-
-  <!-- 層級 3：可上下滑動的前景容器 -->
   <div class="scroll-wrapper">
     <main class="white-card">
-      <h2 class="card-header">請輸入你猜測的歌名</h2>
+      <h2 class="card-header">輸入歌曲名稱進行屬性比對</h2>
 
-      <!-- 自動補全輸入框 -->
+      <div id="win-banner" class="win-banner"></div>
+
+      <!-- 自動補全搜尋框 -->
       <div class="autocomplete-wrapper" id="search-container">
         <input 
           type="text" 
           id="song-input" 
           class="autocomplete-input" 
-          placeholder="輸入歌名、團體或簡稱..." 
+          placeholder="輸入歌名、小組或簡稱..." 
           autocomplete="off"
         >
         <ul id="suggestions-list" class="suggestions-list"></ul>
       </div>
 
-      <!-- 示意內容：讓白色卡片有足夠高度可上下滑動測試 -->
-      <div class="demo-content">
-        <p><strong>操作說明：</strong></p>
-        <p>1. 點擊播放鈕聆聽歌曲片段。</p>
-        <p>2. 在上方輸入框輸入部分歌名或小組名稱，從下拉清單中點選答案。</p>
-        <p style="margin-top: 320px; color: #9ca3af; text-align: center;">
-          （往下滑動測試：背景圖片會保持固定不動）
-        </p>
+      <!-- 條件比對表格區域（預設隱藏，輸入第一首歌後顯示） -->
+      <div class="table-scroll-container" id="table-container" style="display: none;">
+        <!-- 表頭 -->
+        <div class="guess-grid-row">
+          <div class="grid-header-cell">猜測的歌曲</div>
+          <div class="grid-header-cell">演唱單位</div>
+          <div class="grid-header-cell">演唱人數</div>
+          <div class="grid-header-cell">作詞</div>
+          <div class="grid-header-cell">作曲</div>
+          <div class="grid-header-cell">編曲</div>
+          <div class="grid-header-cell">期別</div>
+        </div>
+        <!-- 動態插入的猜測結果列會放在這裡 -->
+        <div id="guess-rows-container"></div>
       </div>
     </main>
   </div>
 
   <script>
+    // 1. 歌曲資料庫（每首歌包含各項屬性條件）
     const SONG_DATA = [
-      { title: "Dream Believers", sub: "蓮ノ空女学院スクールアイドルクラブ", aliases: ["db", "蓮之空"] },
-      { title: "On your mark", sub: "蓮ノ空女学院スクールアイドルクラブ", aliases: ["oym"] },
-      { title: "永遠のEuphoria", sub: "蓮ノ空女学院スクールアイドルクラブ", aliases: ["euphoria"] },
-      { title: "水彩世界", sub: "スリーズブーケ", aliases: ["cerise bouquet", "花帆", "梢"] },
-      { title: "AWOKE", sub: "DOLLCHESTRA", aliases: ["沙耶香", "綴理"] },
-      { title: "ド！ド！ド！", sub: "みらくらぱーく！", aliases: ["dododo", "瑠璃乃", "慈"] }
+      {
+        id: 1,
+        title: "Dream Believers",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        membersCount: 6,
+        lyricist: "畑亜貴",
+        composer: "渡辺拓也",
+        arranger: "渡辺拓也",
+        era: "103期",
+        aliases: ["db", "蓮之空"]
+      },
+      {
+        id: 2,
+        title: "On your mark",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        membersCount: 6,
+        lyricist: "Kanata Okajima",
+        composer: "EFFY",
+        arranger: "EFFY",
+        era: "103期",
+        aliases: ["oym"]
+      },
+      {
+        id: 3,
+        title: "水彩世界",
+        unit: "スリーズブーケ",
+        membersCount: 2,
+        lyricist: "ケリー",
+        composer: "栗原暁 / 久保田真悟",
+        arranger: "久保田真悟",
+        era: "103期",
+        aliases: ["cerise bouquet", "花帆", "梢"]
+      },
+      {
+        id: 4,
+        title: "AWOKE",
+        unit: "DOLLCHESTRA",
+        membersCount: 2,
+        lyricist: "TATSUNE",
+        composer: "Kanata Okajima / Hayato Yamamoto",
+        arranger: "Hayato Yamamoto",
+        era: "103期",
+        aliases: ["沙耶香", "綴理"]
+      },
+      {
+        id: 5,
+        title: "ド！ド！ド！",
+        unit: "みらくらぱーく！",
+        membersCount: 2,
+        lyricist: "ろさ",
+        composer: "みぞれ",
+        arranger: "みぞれ",
+        era: "103期",
+        aliases: ["dododo", "瑠璃乃", "慈"]
+      },
+      {
+        id: 6,
+        title: "Reflection in the mirror",
+        unit: "スリーズブーケ",
+        membersCount: 2,
+        lyricist: "ケリー",
+        composer: "大熊淳生",
+        arranger: "大熊淳生",
+        era: "103期",
+        aliases: ["reflection"]
+      }
     ];
 
+    // 2. 設定本題的固定答案（這裡預設指定 id: 3「水彩世界」，也可改成隨機抽取）
+    const TARGET_SONG = SONG_DATA.find(song => song.id === 3);
+
+    const guessedIds = new Set(); // 記錄已經猜過的歌曲，避免重複輸入
     const inputEl = document.getElementById("song-input");
     const listEl = document.getElementById("suggestions-list");
+    const tableContainer = document.getElementById("table-container");
+    const rowsContainer = document.getElementById("guess-rows-container");
+    const winBanner = document.getElementById("win-banner");
+
     let currentMatches = [];
     let activeIndex = -1;
 
+    // 監聽輸入框過濾歌單
     inputEl.addEventListener("input", () => {
       const query = inputEl.value.trim();
       activeIndex = -1;
@@ -232,10 +379,11 @@
 
       const lowerQuery = query.toLowerCase();
       currentMatches = SONG_DATA.filter(item => {
+        if (guessedIds.has(item.id)) return false; // 排除已猜過的歌曲
         const matchTitle = item.title.toLowerCase().includes(lowerQuery);
-        const matchSub = item.sub.toLowerCase().includes(lowerQuery);
+        const matchUnit = item.unit.toLowerCase().includes(lowerQuery);
         const matchAlias = item.aliases && item.aliases.some(a => a.toLowerCase().includes(lowerQuery));
-        return matchTitle || matchSub || matchAlias;
+        return matchTitle || matchUnit || matchAlias;
       });
 
       renderList(currentMatches, query);
@@ -255,12 +403,12 @@
 
         li.innerHTML = `
           <span>${highlightedTitle}</span>
-          <span class="suggestion-sub">${item.sub}</span>
+          <span class="suggestion-sub">${item.unit}</span>
         `;
 
         li.addEventListener("mousedown", (e) => {
           e.preventDefault();
-          selectItem(item);
+          submitGuess(item);
         });
 
         listEl.appendChild(li);
@@ -270,6 +418,7 @@
       inputEl.classList.add("open");
     }
 
+    // 鍵盤上下鍵與 Enter 選擇
     inputEl.addEventListener("keydown", (e) => {
       if (e.isComposing) return;
       const items = listEl.querySelectorAll(".suggestion-item");
@@ -285,7 +434,7 @@
         updateHighlight(items);
       } else if (e.key === "Enter" && activeIndex >= 0) {
         e.preventDefault();
-        selectItem(currentMatches[activeIndex]);
+        submitGuess(currentMatches[activeIndex]);
       } else if (e.key === "Escape") {
         closeList();
       }
@@ -298,9 +447,65 @@
       });
     }
 
-    function selectItem(item) {
-      inputEl.value = item.title;
+    // 3. 核心功能：選定歌曲後，生成一列條件比對卡片
+    function submitGuess(guessedSong) {
+      guessedIds.add(guessedSong.id);
+      inputEl.value = "";
       closeList();
+
+      // 顯示表格區塊
+      tableContainer.style.display = "block";
+
+      // 建立一列新的橫向網格
+      const row = document.createElement("div");
+      row.className = "guess-grid-row";
+
+      // 輔助函式：產生單一條件方塊的 HTML
+      const createCell = (displayValue, isMatch) => {
+        const statusClass = isMatch ? "cell-match" : "cell-mismatch";
+        const statusText = isMatch ? "✓ 一致" : "✕ 不一致";
+        return `
+          <div class="grid-cell ${statusClass}">
+            <div class="cell-value">${displayValue}</div>
+            <div class="cell-status">${statusText}</div>
+          </div>
+        `;
+      };
+
+      // 比對各項條件是否與 TARGET_SONG 一致
+      const isUnitMatch = guessedSong.unit === TARGET_SONG.unit;
+      const isCountMatch = guessedSong.membersCount === TARGET_SONG.membersCount;
+      const isLyricistMatch = guessedSong.lyricist === TARGET_SONG.lyricist;
+      const isComposerMatch = guessedSong.composer === TARGET_SONG.composer;
+      const isArrangerMatch = guessedSong.arranger === TARGET_SONG.arranger;
+      const isEraMatch = guessedSong.era === TARGET_SONG.era;
+
+      // 人數若不一致，額外提示「偏多」或「偏少」
+      let countDisplay = `${guessedSong.membersCount} 人`;
+      if (!isCountMatch) {
+        countDisplay += guessedSong.membersCount > TARGET_SONG.membersCount ? " (↓偏多)" : " (↑偏少)";
+      }
+
+      row.innerHTML = `
+        <div class="grid-cell cell-song-title">${guessedSong.title}</div>
+        ${createCell(guessedSong.unit, isUnitMatch)}
+        ${createCell(countDisplay, isCountMatch)}
+        ${createCell(guessedSong.lyricist, isLyricistMatch)}
+        ${createCell(guessedSong.composer, isComposerMatch)}
+        ${createCell(guessedSong.arranger, isArrangerMatch)}
+        ${createCell(guessedSong.era, isEraMatch)}
+      `;
+
+      // 將最新猜測插在表格最上方（方便連續猜題時直接對照）
+      rowsContainer.prepend(row);
+
+      // 判斷是否完全猜中正確答案
+      if (guessedSong.id === TARGET_SONG.id) {
+        winBanner.textContent = `恭喜答對！正確答案就是《${TARGET_SONG.title}》（共猜了 ${guessedIds.size} 次）`;
+        winBanner.style.display = "block";
+        inputEl.disabled = true;
+        inputEl.placeholder = "本題已完成！";
+      }
     }
 
     function closeList() {
