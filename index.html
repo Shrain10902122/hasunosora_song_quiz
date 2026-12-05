@@ -63,7 +63,7 @@
     .white-card {
       position: relative;
       width: 100%;
-      max-width: 1280px;
+      max-width: 1350px;
       background-color: rgba(255, 255, 255, 0.96);
       border-radius: 16px;
       padding: 32px;
@@ -181,10 +181,10 @@
     }
 
     /* 表頭與每一列資料都使用相同的 Grid 欄位比例 */
-    /* 改為 10 欄：歌名 | 時期 | 人數 | 作詞 | 作曲 | 傳統曲 | Lyric Video | 曲長 | BPM | 披露次數 */
+    /* 改為 10 欄：歌名 | 人數 | 作詞 | 作曲 | 傳統曲 | Lyric Video | 曲長 | BPM | 披露場次 | 披露次數 */
     .guess-grid-row {
       display: grid;
-      grid-template-columns: 1.5fr 0.8fr 0.8fr 1fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr;
+      grid-template-columns: 1.2fr 0.8fr 1fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 1fr 0.8fr;
       gap: 8px;
       min-width: 1080px; /* 依總欄位數拉寬，窄螢幕會自動出現橫向捲動條 */
       margin-bottom: 10px;
@@ -398,7 +398,7 @@
           type="text" 
           id="song-input" 
           class="autocomplete-input" 
-          placeholder="輸入歌名、小組或簡稱..." 
+          placeholder="輸入歌名、小組、時期或簡稱..." 
           autocomplete="off"
         >
         <ul id="suggestions-list" class="suggestions-list"></ul>
@@ -409,14 +409,14 @@
         <!-- 表頭 -->
         <div class="guess-grid-row">
           <div class="grid-header-cell">歌曲</div>
-          <div class="grid-header-cell">時期</div>
           <div class="grid-header-cell">人數</div>
           <div class="grid-header-cell">作詞</div>
           <div class="grid-header-cell">作曲編曲</div>
           <div class="grid-header-cell">傳統曲</div>
           <div class="grid-header-cell">Lyric Video</div>
           <div class="grid-header-cell">曲長</div>    
-          <div class="grid-header-cell">BPM</div>      
+          <div class="grid-header-cell">BPM</div>   
+          <div class="grid-header-cell">披露場次</div>   
           <div class="grid-header-cell">披露次數</div>
         </div>
         <!-- 動態插入的猜測結果列會放在這裡 -->
@@ -448,6 +448,7 @@
         lyricVideo: "有",
         durationSec: 317, 
         bpm: 162,
+        live: ["OPENING", "1st", "2nd", "3rd", "4th", "5th", "6th", "大觀光II"],
         times: 70,
         aliases: ["db"]
       },
@@ -463,6 +464,7 @@
         lyricVideo: "無",
         durationSec: 236, 
         bpm: 154,
+        live: ["OPENING", "1st", "2nd", "3rd", "5th", "6th"],
         times: 33,
         aliases: ["oym"]
       },
@@ -478,6 +480,7 @@
         lyricVideo: "有",
         durationSec: 216,
         bpm: 160,
+        live: ["OPENING", "1st", "2nd", "3rd", "4th", "5th", "6th"],
         times: 29,
         aliases: []
       },
@@ -493,6 +496,7 @@
         lyricVideo: "有",
         durationSec: 182,
         bpm: 150,
+        live: ["OPENING", "1st", "2nd", "3rd", "4th", "5th", "6th"],
         times: 29,
         aliases: []
       },
@@ -508,6 +512,7 @@
         lyricVideo: "有",
         durationSec: 267,
         bpm: 197,
+        live: ["OPENING", "1st", "2nd", "3rd", "4th", "5th", "6th", "大觀光II"],
         times: 45,
         aliases: ["dododo"]
       },
@@ -523,6 +528,7 @@
         lyricVideo: "無",
         durationSec: 276,
         bpm: 162,
+        live: ["OPENING", "1st", "2nd", "3rd", "4th", "5th", "6th", "大觀光II"],
         times: 46,
         aliases: []
       },
@@ -538,6 +544,7 @@
         lyricVideo: "無",
         durationSec: 246,
         bpm: 175,
+        live: ["OPENING", "1st", "2nd", "3rd"],
         times: 23,
         aliases: ["鏡子", "反射"]
       },
@@ -553,6 +560,7 @@
         lyricVideo: "有",
         durationSec: 218,
         bpm: 110,
+        live: ["OPENING", "2nd", "4th"],
         times: 7,
         aliases: ["幸運電影"]
       },
@@ -568,6 +576,7 @@
         lyricVideo: "無",
         durationSec: 248,
         bpm: 174,
+        live: ["OPENING", "2nd", "3rd", "5th", "大觀光II"],
         times: 21,
         aliases: ["七連"]
       },
@@ -583,6 +592,7 @@
         lyricVideo: "無",
         durationSec: 188,
         bpm: 176,
+        live: ["OPENING", "1st", "2nd", "3rd", "5th"],
         times: 25,
         aliases: ["SS"]
       },
@@ -598,6 +608,7 @@
         lyricVideo: "無",
         durationSec: 251,
         bpm: 110,
+        live: ["OPENING", "2nd", "4th", "5th"],
         times: 7,
         aliases: ["寄情明月"]
       },
@@ -613,6 +624,7 @@
         lyricVideo: "無",
         durationSec: 257,
         bpm: 131,
+        live: ["OPENING", "2nd", "3rd"],
         times: 4,
         aliases: ["希望菱鏡"]
       },
@@ -628,6 +640,7 @@
         lyricVideo: "無",
         durationSec: 249,
         bpm: 97,
+        live: ["OPENING", "1st", "3rd"],
         times: 10,
         aliases: ["替罪羊"]
       },
@@ -643,8 +656,9 @@
         lyricVideo: "無",
         durationSec: 218,
         bpm: 104,
+        live: ["OPENING", "1st", "3rd", "5th"],
         times: 11,
-        aliases: ["替罪羊"]
+        aliases: []
       },
       {
         id: 15,
@@ -658,6 +672,7 @@
         lyricVideo: "有",
         durationSec: 256,
         bpm: 135,
+        live: ["OPENING", "1st", "2nd", "3rd", "4th", "5th", "6th"],
         times: 32,
         aliases: ["無限假日"]
       },
@@ -673,8 +688,9 @@
         lyricVideo: "有",
         durationSec: 224,
         bpm: 110,
+        live: ["OPENING", "1st", "3rd", "5th"],
         times: 22,
-        aliases: []
+        aliases: ["TD"]
       },
       {
         id: 17,
@@ -688,8 +704,9 @@
         lyricVideo: "有",
         durationSec: 263,
         bpm: 136,
+        live: ["1st", "2nd"],
         times: 20,
-        aliases: []
+        aliases: ["DP"]
       },
       {
         id: 18,
@@ -704,6 +721,7 @@
         durationSec: 239,
         bpm: 132,
         times: 5,
+        live: ["1st", "3rd"],
         aliases: ["可愛推薦"]
       },
       {
@@ -718,6 +736,7 @@
         lyricVideo: "有",
         durationSec: 245,
         bpm: 158,
+        live: ["1st", "3rd", "4th", "6th"],
         times: 26,
         aliases: []
       },
@@ -733,6 +752,7 @@
         lyricVideo: "無",
         durationSec: 159,
         bpm: 204,
+        live: ["1st", "4th"],
         times: 5,
         aliases: []
       },
@@ -748,6 +768,7 @@
         lyricVideo: "有",
         durationSec: 250,
         bpm: 130,
+        live: ["1st", "3rd", "5th"],
         times: 20,
         aliases: []
       },
@@ -763,6 +784,7 @@
         lyricVideo: "有",
         durationSec: 203,
         bpm: 188,
+        live: ["1st", "2nd", "5th", "大觀光II"],
         times: 22,
         aliases: ["夏痛"]
       },
@@ -778,6 +800,7 @@
         lyricVideo: "無",
         durationSec: 217,
         bpm: 170,
+        live: ["1st", "4th", "6th"],
         times: 11,
         aliases: []
       },
@@ -793,8 +816,9 @@
         lyricVideo: "有",
         durationSec: 190,
         bpm: 160,
+        live: ["1st", "2nd", "3rd", "4th", "6th"],
         times: 27,
-        aliases: []
+        aliases: ["古今東西"]
       },
       {
         id: 25,
@@ -808,6 +832,7 @@
         lyricVideo: "無",
         durationSec: 220,
         bpm: 118,
+        live: ["1st", "3rd"],
         times: 6,
         aliases: ["殘陽"]
       },
@@ -823,6 +848,7 @@
         lyricVideo: "無",
         durationSec: 278,
         bpm: 176,
+        live: ["1st", "2nd", "3rd", "5th", "6th"],
         times: 14,
         aliases: []
       },
@@ -838,8 +864,9 @@
         lyricVideo: "有",
         durationSec: 179,
         bpm: 129,
+        live: ["OPENING", "1st", "2nd", "3rd", "4th", "5th", "大觀光II"],
         times: 26,
-        aliases: []
+        aliases: ["白晝"]
       },
       {
         id: 28,
@@ -853,6 +880,7 @@
         lyricVideo: "無",
         durationSec: 244,
         bpm: 180,
+        live: ["2nd"],
         times: 2,
         aliases: ["6uc", "dmf"]
       },
@@ -868,6 +896,7 @@
         lyricVideo: "無",
         durationSec: 194,
         bpm: 92,
+        live: ["1st", "2nd", "3rd", "4th", "6th"],
         times: 7,
         aliases: ["平行舞者"]
       },
@@ -883,6 +912,7 @@
         lyricVideo: "無",
         durationSec: 196,
         bpm: 164,
+        live: ["1st", "2nd", "4th"],
         times: 10,
         aliases: []
       },
@@ -898,6 +928,7 @@
         lyricVideo: "無",
         durationSec: 291,
         bpm: 160,
+        live: ["1st", "2nd", "4th"],
         times: 12,
         aliases: []
       },
@@ -913,6 +944,7 @@
         lyricVideo: "無",
         durationSec: 222,
         bpm: 138,
+        live: ["1st", "2nd", "4th", "5th", "6th", "大觀光II"],
         times: 16,
         aliases: ["素顏像素"]
       },
@@ -928,6 +960,7 @@
         lyricVideo: "無",
         durationSec: 244,
         bpm: 136,
+        live: ["2nd", "4th", "5th"],
         times: 5,
         aliases: []
       },
@@ -943,8 +976,9 @@
         lyricVideo: "無",
         durationSec: 204,
         bpm: 140,
+        live: ["1st", "2nd", "3rd"],
         times: 19,
-        aliases: []
+        aliases: ["千變萬華"]
       },
       {
         id: 35,
@@ -959,6 +993,7 @@
         durationSec: 226,
         bpm: 150,
         times: 24,
+        live: ["1st", "2nd", "3rd", "5th", "6th"],
         aliases: []
       },
       {
@@ -973,6 +1008,7 @@
         lyricVideo: "無",
         durationSec: 188,
         bpm: 126,
+        live: ["2nd", "4th"],
         times: 4,
         aliases: []
       },
@@ -989,6 +1025,7 @@
         durationSec: 214,
         bpm: 174,
         times: 32,
+        live: ["1st", "2nd", "3rd", "4th", "6th", "大觀光II"],
         aliases: []
       },
       {
@@ -1003,6 +1040,7 @@
         lyricVideo: "無",
         durationSec: 197,
         bpm: 156,
+        live: ["1st", "2nd", "3rd", "5th"],
         times: 29,
         aliases: []
       },
@@ -1018,6 +1056,7 @@
         lyricVideo: "無",
         durationSec: 228,
         bpm: 128,
+        live: ["2nd", "3rd", "5th"],
         times: 6,
         aliases: []
       },
@@ -1033,6 +1072,7 @@
         lyricVideo: "無",
         durationSec: 216,
         bpm: 180,
+        live: ["1st", "2nd", "3rd", "5th", "6th"],
         times: 27,
         aliases: ["英雄秀"]
       },
@@ -1048,6 +1088,7 @@
         lyricVideo: "無",
         durationSec: 232,
         bpm: 122,
+        live: ["1st", "2nd", "5th"],
         times: 11,
         aliases: []
       },
@@ -1063,6 +1104,7 @@
         lyricVideo: "有",
         durationSec: 297,
         bpm: 177,
+        live: ["2nd", "4th"],
         times: 8,
         aliases: ["283"]
       },
@@ -1078,8 +1120,9 @@
         lyricVideo: "有",
         durationSec: 299,
         bpm: 91,
+        live: ["2nd", "3rd", "6th"],
         times: 12,
-        aliases: []
+        aliases: ["Lttf"]
       },
       {
         id: 44,
@@ -1093,8 +1136,9 @@
         lyricVideo: "無",
         durationSec: 206,
         bpm: 170,
+        live: ["2nd", "3rd", "6th"],
         times: 11,
-        aliases: ["特別感謝"]
+        aliases: ["特別感謝", "ST"]
       },
       {
         id: 45,
@@ -1108,6 +1152,7 @@
         lyricVideo: "無",
         durationSec: 253,
         bpm: 127,
+        live: ["2nd"],
         times: 7,
         aliases: ["肥皂泡"]
       },
@@ -1123,6 +1168,7 @@
         lyricVideo: "無",
         durationSec: 292,
         bpm: 158,
+        live: ["2nd"],
         times: 7,
         aliases: ["milk"]
       },
@@ -1138,6 +1184,7 @@
         lyricVideo: "無",
         durationSec: 214,
         bpm: 152,
+        live: ["2nd", "大觀光II"],
         times: 9,
         aliases: []
       },
@@ -1153,6 +1200,7 @@
         lyricVideo: "無",
         durationSec: 228,
         bpm: 173,
+        live: ["2nd", "大觀光II"],
         times: 8,
         aliases: ["快樂至上主義"]
       },
@@ -1168,6 +1216,7 @@
         lyricVideo: "無",
         durationSec: 256,
         bpm: 130,
+        live: ["2nd", "大觀光II"],
         times: 8,
         aliases: []
       },
@@ -1183,6 +1232,7 @@
         lyricVideo: "無",
         durationSec: 220,
         bpm: 152,
+        live: ["2nd", "3rd", "4th", "5th", "6th"],
         times: 13,
         aliases: []
       },
@@ -1198,6 +1248,7 @@
         lyricVideo: "無",
         durationSec: 211,
         bpm: 180,
+        live: ["2nd", "3rd", "4th"],
         times: 5,
         aliases: []
       },
@@ -1213,6 +1264,7 @@
         lyricVideo: "無",
         durationSec: 211,
         bpm: 152,
+        live: ["3rd", "4th", "大觀光II"],
         times: 7,
         aliases: ["印度曲"]
       },
@@ -1228,8 +1280,9 @@
         lyricVideo: "有",
         durationSec: 299,
         bpm: 79,
+        live: ["2nd", "4th"],
         times: 7,
-        aliases: []
+        aliases: ["抱花"]
       },
       {
         id: 54,
@@ -1243,7 +1296,488 @@
         lyricVideo: "無",
         durationSec: 247,
         bpm: 93,
+        live: ["2nd", "3rd", "5th", "6th", "大觀光II"],
         times: 14,
+        aliases: []
+      },
+      {
+        id: 55,
+        title: "アオクハルカ",
+        unit: "スリーズブーケ",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ケリー"],
+        composer: ["鶴﨑輝一"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 214,
+        bpm: 145,
+        live: ["3rd", "5th", "6th"],
+        times: 12,
+        aliases: []
+      },
+      {
+        id: 56,
+        title: "レディバグ",
+        unit: "DOLLCHESTRA",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["TATSUNE"],
+        composer: ["渡辺拓也", "鈴木雅也"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 216,
+        bpm: 130,
+        live: ["3rd", "5th"],
+        times: 12,
+        aliases: ["瓢蟲"]
+      },
+      {
+        id: 57,
+        title: "みらくりえーしょん",
+        unit: "みらくらぱーく！",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ろさ"],
+        composer: ["桑原佑介", "MOSAIC.WAV"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 214,
+        bpm: 95,
+        live: ["3rd", "5th"],
+        times: 11,
+        aliases: []
+      },
+      {
+        id: 58,
+        title: "365 Days",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["佐藤舞花"],
+        composer: ["園田健太郎", "MOSAIC.WAV"],
+        dentou: "是",
+        lyricVideo: "有",
+        durationSec: 218,
+        bpm: 159,
+        live: ["2nd", "3rd", "4th", "6th"],
+        times: 17,
+        aliases: []
+      },
+      {
+        id: 59,
+        title: "Bloom the smile, Bloom the dream!",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["塚田耕平"],
+        composer: ["塚田耕平"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 237,
+        bpm: 172,
+        live: ["3rd", "4th", "6th"],
+        times: 11,
+        aliases: ["bsbd"]
+      },
+      {
+        id: 60,
+        title: "月夜見海月",
+        unit: "スリーズブーケ",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ケリー"],
+        composer: ["塚田耕平"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 233,
+        bpm: 140,
+        live: ["3rd", "5th", "大觀光II"],
+        times: 13,
+        aliases: ["水母"]
+      },
+      {
+        id: 61,
+        title: "Proof",
+        unit: "DOLLCHESTRA",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["TATSUNE"],
+        composer: ["法戸祐樹", "佐藤厚仁（Dream Monster）"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 256,
+        bpm: 171,
+        live: ["3rd", "5th", "大觀光II"],
+        times: 12,
+        aliases: []
+      },
+      {
+        id: 62,
+        title: "ファンファーレ！！！",
+        unit: "みらくらぱーく！",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ろさ"],
+        composer: ["Kijibato（Dream Monster）"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 202,
+        bpm: 110,
+        live: ["3rd", "5th"],
+        times: 10,
+        aliases: []
+      },
+      {
+        id: 63,
+        title: "ジョーショーキリュー",
+        unit: "みらくらぱーく！",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ろさ"],
+        composer: ["ハム"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 255,
+        bpm: 138,
+        live: ["3rd", "4th", "6th"],
+        times: 11,
+        aliases: ["上升氣流"]
+      },
+      {
+        id: 64,
+        title: "バアドケージ",
+        unit: "DOLLCHESTRA",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["TATSUNE"],
+        composer: ["伊藤聡汰", "平田祥一郎"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 234,
+        bpm: 135,
+        live: ["3rd", "4th"],
+        times: 9,
+        aliases: ["鳥籠"]
+      },
+      {
+        id: 65,
+        title: "ハナムスビ",
+        unit: "スリーズブーケ",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ケリー"],
+        composer: ["川崎智哉"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 218,
+        bpm: 198,
+        live: ["3rd", "4th"],
+        times: 9,
+        aliases: ["花結"]
+      },
+      {
+        id: 66,
+        title: "Now or Never",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["新谷風太"],
+        composer: ["古河 夕", "鈴木雅也"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 260,
+        bpm: 140,
+        live: ["3rd", "4th"],
+        times: 8,
+        aliases: []
+      },
+      {
+        id: 67,
+        title: "KEY of Like！",
+        unit: "スリーズブーケ＆DOLLCHESTRA＆みらくらぱーく！",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["ケリー", "TATSUNE", "ろさ"],
+        composer: ["渡辺拓也"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 251,
+        bpm: 170,
+        live: ["3rd", "4th"],
+        times: 11,
+        aliases: []
+      },
+      {
+        id: 68,
+        title: "AURORA FLOWER",
+        unit: "スリーズブーケ＆DOLLCHESTRA＆みらくらぱーく！",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["畑 亜貴"],
+        composer: ["白戸佑輔（Dream Monster）"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 246,
+        bpm: 96,
+        live: ["3rd", "4th", "5th"],
+        times: 10,
+        aliases: []
+      },
+      {
+        id: 69,
+        title: "ゲッカビジン",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["綺羅クリア"],
+        composer: ["Giz’Mo(from Jam9)", "Eunsol (1008)", "石黑 剛", "渡辺和紀"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 225,
+        bpm: 140,
+        live: ["4th", "5th"],
+        times: 6,
+        aliases: ["月下美人"]
+      },
+      {
+        id: 70,
+        title: "ユメワズライ",
+        unit: "スリーズブーケ",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ケリー"],
+        composer: ["塚田耕平"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 237,
+        bpm: 138,
+        live: ["4th"],
+        times: 11,
+        aliases: ["夢煩"]
+      },
+      {
+        id: 71,
+        title: "Chu! Chocolate",
+        unit: "スリーズブーケ",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ケリー"],
+        composer: ["塚田耕平"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 178,
+        bpm: 168,
+        live: ["4th", "大觀光II"],
+        times: 6,
+        aliases: ["巧克力"]
+      },
+      {
+        id: 72,
+        title: "COMPASS",
+        unit: "DOLLCHESTRA",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["TATSUNE"],
+        composer: ["四市田雲豹（SUPA LOVE）", "鈴木雅也"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 220,
+        bpm: 133,
+        live: ["4th"],
+        times: 11,
+        aliases: []
+      },
+      {
+        id: 73,
+        title: "レム",
+        unit: "DOLLCHESTRA",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["TATSUNE"],
+        composer: ["田仲圭太", "高木龍一（Dream Monster）"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 248,
+        bpm: 90,
+        live: ["4th", "大觀光II"],
+        times: 7,
+        aliases: ["雷姆"]
+      },
+      {
+        id: 74,
+        title: "全方位キュン♡",
+        unit: "みらくらぱーく！",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ろさ"],
+        composer: ["Junky"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 256,
+        bpm: 95,
+        live: ["4th", "大觀光II"],
+        times: 15,
+        aliases: []
+      },
+      {
+        id: 75,
+        title: "かくれんぼしよう",
+        unit: "みらくらぱーく！",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["ろさ"],
+        composer: ["成本智美", "江上浩太郎"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 216,
+        bpm: 96,
+        live: ["4th"],
+        times: 4,
+        aliases: ["捉迷藏"]
+      },
+      {
+        id: 76,
+        title: "おいでよ！石川大観光",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["新谷風太"],
+        composer: ["白戸佑輔（Dream Monster）"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 229,
+        bpm: 132,
+        live: ["4th", "大觀光II"],
+        times: 4,
+        aliases: ["大觀光"]
+      },
+      {
+        id: 77,
+        title: "恋景色昭和ロマン",
+        unit: "スリーズブーケ",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["森 雪之丞"],
+        composer: ["きなみうみ"],
+        dentou: "不明",
+        lyricVideo: "無",
+        durationSec: 235,
+        bpm: 148,
+        live: ["4th"],
+        times: 4,
+        aliases: ["戀景色昭和羅曼"]
+      },
+      {
+        id: 78,
+        title: "ベジ・ラブ・ルー",
+        unit: "DOLLCHESTRA",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["MIZUE"],
+        composer: ["すみだしんや", "前嶋康明"],
+        dentou: "不明",
+        lyricVideo: "無",
+        durationSec: 235,
+        bpm: 175,
+        live: ["4th"],
+        times: 4,
+        aliases: ["蔬菜"]
+      },
+      {
+        id: 79,
+        title: "マハラジャンボリーⅡ",
+        unit: "みらくらぱーく！",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["zopp"],
+        composer: ["Shusui", "大久保 薫"],
+        dentou: "不明",
+        lyricVideo: "無",
+        durationSec: 259,
+        bpm: 130,
+        live: ["4th", "5th"],
+        times: 6,
+        aliases: ["印度曲"]
+      },
+      {
+        id: 80,
+        title: "恥は人生のかきすて",
+        unit: "蓮ノ小三角",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["綺羅クリア"],
+        composer: ["綺羅クリア", "菊谷知樹"],
+        dentou: "不明",
+        lyricVideo: "無",
+        durationSec: 240,
+        bpm: 136,
+        live: ["4th", "6th", "大觀光II"],
+        times: 10,
+        aliases: ["恥人生"]
+      },
+      {
+        id: 81,
+        title: "Love it! Wonderful Trip!",
+        unit: "蓮ノ三連華",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["佐藤舞花"],
+        composer: ["椿山日南子（Dream Monster）"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 242,
+        bpm: 108,
+        live: ["4th", "大觀光II"],
+        times: 6,
+        aliases: []
+      },
+      {
+        id: 82,
+        title: "アステリズム",
+        unit: "蓮ノ大三角",
+        era: "104期",
+        membersCount: 3,
+        lyricist: ["小松ナノハ"],
+        composer: ["戸嶋友祐"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 234,
+        bpm: 146,
+        live: ["4th"],
+        times: 6,
+        aliases: ["星群"]
+      },
+      {
+        id: 83,
+        title: "いつでも、いつまでも",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["youth case"],
+        composer: ["youth case", "佐々木博史"],
+        dentou: "否",
+        lyricVideo: "有",
+        durationSec: 267,
+        bpm: 130,
+        live: ["4th"],
+        times: 7,
+        aliases: ["いついつ"]
+      },
+      {
+        id: 84,
+        title: "いったん",
+        unit: "蓮ノ空女学院スクールアイドルクラブ",
+        era: "104期",
+        membersCount: 9,
+        lyricist: ["佐伯youthK"],
+        composer: ["佐伯youthK", "鈴木雅也"],
+        dentou: "否",
+        lyricVideo: "無",
+        durationSec: 180,
+        bpm: 128,
+        live: ["4th", "5th", "6th"],
+        times: 10,
         aliases: []
       }
     ];
@@ -1336,13 +1870,17 @@
             item.unit.toLowerCase().includes(lowerQuery) || 
             (normQuery !== "" && normalizeText(item.unit).includes(normQuery));
 
+            const matchEra = 
+            item.era.toLowerCase().includes(lowerQuery) || 
+            (normQuery !== "" && normalizeText(item.unit).includes(normQuery));
+
             // 3. 比對別名（防呆寫法）
             const matchAlias = Array.isArray(item.aliases) && item.aliases.some(a => 
             a.toLowerCase().includes(lowerQuery) || 
             (normQuery !== "" && normalizeText(a).includes(normQuery))
             );
 
-            return matchTitle || matchUnit || matchAlias;
+            return matchTitle || matchUnit || matchEra || matchAlias;
         });
 
       renderList(currentMatches, query);
@@ -1432,14 +1970,15 @@
             const isPartial = arr.some(v => targetArr.includes(v));
             return isPartial ? "🟨" : "⬜";
         };
-
-        emojis.push(exactEmoji(guessedSong.era, targetSong.era));                 
+                
         emojis.push(exactEmoji(guessedSong.membersCount, targetSong.membersCount)); 
-        emojis.push(exactEmoji(guessedSong.lyricist, targetSong.lyricist));         
+        emojis.push(arrayEmoji(guessedSong.lyricist, targetSong.lyricist));
+        emojis.push(arrayEmoji(guessedSong.composer, targetSong.composer));           
         emojis.push(exactEmoji(guessedSong.dentou, targetSong.dentou));         
         emojis.push(exactEmoji(guessedSong.lyricVideo, targetSong.lyricVideo));         
-        emojis.push(exactEmoji(guessedSong.era, targetSong.era));
-        emojis.push(exactEmoji(guessedSong.bpm, targetSong.bpm));        
+        emojis.push(exactEmoji(guessedSong.durationSec, targetSong.durationSec));
+        emojis.push(exactEmoji(guessedSong.bpm, targetSong.bpm)); 
+        emojis.push(arrayEmoji(guessedSong.live, targetSong.live));           
         emojis.push(exactEmoji(guessedSong.times, targetSong.times));       
 
         return emojis.join("");
@@ -1489,7 +2028,7 @@
             const isMatch = num === targetNum;
             let hint = "✓ 一致";
             if (!isMatch) {
-            hint = num > targetNum ? "↓ 偏高/偏長" : "↑ 偏低/偏短";
+            hint = num > targetNum ? "相較目標偏高/偏長" : "相較目標偏低/偏短";
             }
             return `
             <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
@@ -1514,7 +2053,6 @@
         // 依照你目前的欄位順序組合（傳入 targetSong 時，所有欄位都會自動判定為一致並套用 .cell-match）
         row.innerHTML = `
             ${titleCellHtml}
-            ${renderExactCell(song.era, targetSong.era)}
             ${renderExactCell(song.membersCount, targetSong.membersCount, n => `${n} 人`)}
             ${renderArrayCell(song.lyricist, targetSong.lyricist)}
             ${renderArrayCell(song.composer, targetSong.composer)}
@@ -1522,6 +2060,7 @@
             ${renderExactCell(song.lyricVideo, targetSong.lyricVideo)}
             ${renderNumberCell(song.durationSec, targetSong.durationSec, formatTime)}
             ${renderNumberCell(song.bpm, targetSong.bpm, n => `${n}`)}
+            ${renderArrayCell(song.live, targetSong.live)}
             ${renderNumberCell(song.times, targetSong.times, n => `${n}`)}
         `;
 
