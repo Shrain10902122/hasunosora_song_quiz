@@ -1780,6 +1780,22 @@
         live: ["4th", "5th", "6th"],
         times: 10,
         aliases: []
+      },
+      {
+        id: 85,
+        title: "be proud",
+        unit: "乙宗梢",
+        era: "104期",
+        membersCount: 1,
+        lyricist: ["ケリー"],
+        composer: ["めんま"],
+        dentou: "未知",
+        lyricVideo: "無",
+        durationSec: 202,
+        bpm: 178,
+        live: ["4th"],
+        times: 2,
+        aliases: []
       }
     ];
 
@@ -2029,7 +2045,7 @@
             const isMatch = num === targetNum;
             let hint = "✓ 一致";
             if (!isMatch) {
-            hint = num > targetNum ? "相較目標偏高/偏長" : "相較目標偏低/偏短";
+            hint = num > targetNum ? "比目標高/長" : "比目標低/短";
             }
             return `
             <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
@@ -2124,8 +2140,8 @@
         
         // 組合分享文字（若不需要顯示網址，可將最後一行移除）
         const titlePrefix = currentMode === "daily"
-            ? `蓮ノ空 歌曲猜謎  ${getTodayDateString()}`
-            : `蓮ノ空 歌曲猜謎 (無限答題)`;
+            ? `蓮ノ空 歌曲Wordle  ${getTodayDateString()}`
+            : `蓮ノ空 歌曲Wordle (無限答題)`;
         const shareLines = [
             `${titlePrefix} ${scoreText}`,
             ...guessEmojiHistory,
