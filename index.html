@@ -69,32 +69,7 @@
       padding: 32px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
-
-    .share-btn {
-    display: none; /* 遊戲進行中隱藏，結束時才顯示 */
-    position: absolute;
-    top: 24px;
-    right: 24px;
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #ffffff;
-    background-color: #16a34a;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
-    transition: background-color 0.2s, transform 0.1s;
-    z-index: 20;
-    }
-
-    .share-btn:hover {
-    background-color: #15803d;
-    }
-
-    .share-btn:active {
-    transform: scale(0.96);
-    }
+    
     .card-header {
       font-size: 1.25rem;
       font-weight: 700;
@@ -336,7 +311,7 @@
         transform: scale(0.96);
     }
 
-    /* 手機版窄螢幕防重疊微調：避免左上角選單與右上角複製按鈕撞到中間標題 */
+    /* 手機版窄螢幕防重疊微調：避免左上角選單與右上角複製按鈕撞到中間標題 
     @media (max-width: 640px) {
         .mode-controls {
             position: static;
@@ -347,7 +322,7 @@
             position: static;
             margin-bottom: 12px;
         }
-    }
+    }*/
 
     /* 白框最左下角的說明小字 */
     .card-footer-note {
@@ -366,6 +341,71 @@
     .card-footer-note a:hover {
         color: #2563eb;
     }
+
+    /* 白框右上角控制區（語言選單在上 + 複製成績按鈕在下） */
+    .right-controls {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end; /* 靠右對齊 */
+        gap: 8px;
+        z-index: 20;
+    }
+
+    /* 語言選單樣式（與左上角 .mode-select 保持視覺一致） */
+    .lang-select {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1f2937;
+        background-color: #f3f4f6;
+        border: 2px solid #d1d5db;
+        border-radius: 8px;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .lang-select:hover, .lang-select:focus {
+        border-color: #2563eb;
+        background-color: #ffffff;
+    }
+
+    /* 複製成績按鈕（改由 .right-controls 定位，拿掉原本的 position: absolute） */
+    .share-btn {
+        display: none; /* 遊戲進行中隱藏，結束時才顯示 */
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #ffffff;
+        background-color: #16a34a;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+        transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .share-btn:hover {
+        background-color: #15803d;
+    }
+
+    .share-btn:active {
+        transform: scale(0.96);
+    }
+
+    /* 手機版窄螢幕防重疊微調 */
+    @media (max-width: 640px) {
+    .mode-controls,
+    .right-controls {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    }
   </style>
 </head>
 <body>
@@ -383,13 +423,21 @@
         <button id="reset-btn" class="reset-btn">↻ 重置目前題目</button>
       </div>
 
+      <div class="right-controls">
+        <select id="lang-select" class="lang-select">
+          <option value="zh">繁體中文</option>
+          <option value="ja">日本語</option>
+        </select>
+        <button id="share-btn" class="share-btn">複製成績</button>
+      </div>
+
       <button id="share-btn" class="share-btn">分享成績</button>
-      <h2 class="card-header">壞心眼的沙知學姊把蓮之空歌曲集給弄亂了！<br>你能根據提示，一點一滴拼湊回去原本的歌曲嗎？</h2>
+      <h2 id="card-header" class="card-header">壞心眼的沙知學姊把蓮之空歌曲集給弄亂了！<br>你能根據提示，一點一滴拼湊回去原本的歌曲嗎？</h2>
 
       <div id="win-banner" class="win-banner"></div><div id="lose-banner" class="lose-banner"></div>
 
       <div id="attempts-display" style="text-align: center; font-weight: 700; color: #374151; margin-bottom: 12px;">
-        剩餘猜測次數：8 / 8 次
+        剩餘猜測次數：10 / 10 次
       </div>
 
       <!-- 自動補全搜尋框 -->
@@ -422,13 +470,13 @@
         <div id="guess-rows-container"></div>
       </div>
 
-      <div class="card-footer-note">
-        <div>範圍：103~105期(至專輯ソレイユスマイル)</div>
-        <div>資料來源：<a href="https://ll-fans.jp/" target="_blank" rel="noopener noreferrer">LL-Fans</a> / 
+      <div id="card-footer-note" class="card-footer-note">
+        <div id="footer-scope">範圍：103~105期(至專輯ソレイユスマイル)</div>
+        <div id="footer-source">資料來源：<a href="https://ll-fans.jp/" target="_blank" rel="noopener noreferrer">LL-Fans</a> / 
                     <a href="https://www.chosic.com/spotify-playlist-analyzer/" target="_blank" rel="noopener noreferrer">spotify-playlist-analyzer</a> / 
                     <a href="https://home.gamer.com.tw/artwork.php?sn=5850571" target="_blank" rel="noopener noreferrer">月詠雪斬大的整理1</a> / 
                     <a href="https://home.gamer.com.tw/artwork.php?sn=6192258" target="_blank" rel="noopener noreferrer">月詠雪斬大的整理2</a></div>
-        <div>題目有疑問請填<a href="https://forms.gle/upnUVWPzJvUZDaj67" target="_blank" rel="noopener noreferrer">表單</a>回報</div>
+        <div id="footer-report">題目有疑問請填<a href="https://forms.gle/upnUVWPzJvUZDaj67" target="_blank" rel="noopener noreferrer">表單</a>回報</div>
       </div>
     </main>
   </div>
@@ -2982,6 +3030,83 @@
       }
     ];
 
+    const I18N = {
+        zh: {
+            pageTitle: "蓮ノ空 歌曲Wordle",
+            modeDaily: "每日挑戰",
+            modeInfinite: "無限模式",
+            resetBtn: "↻ 重置目前題目",
+            shareBtn: "複製成績",
+            shareCopied: "✓ 已複製到剪貼簿！",
+            cardHeader: "壞心眼的沙知學姊把蓮之空歌曲集給弄亂了！<br>你能根據提示，一點一滴拼湊回去原本的歌曲嗎？",
+            attemptsText: (rem, max) => `剩餘猜測次數：${rem} / ${max} 次`,
+            inputPlaceholder: "輸入歌名、小組、時期或簡稱...",
+            lockedDoneDaily: "本題已完成，明天再來挑戰！",
+            lockedDoneInfinite: "本題已完成，請重置！",
+            lockedExhaustedDaily: "今日次數已用盡，明天再來挑戰！",
+            lockedExhaustedInfinite: "次數已用盡，請重置！",
+            headers: ["歌曲", "人數", "作詞", "作曲編曲", "傳統曲", "Lyric Video", "曲長", "披露場次", "披露次數"],
+            boolValues: {
+                "是": "是",
+                "否": "否",
+                "不明": "不明",
+                "有": "有",
+                "無": "無" 
+            },
+            match: "✓ 一致",
+            mismatch: "✕ 不一致",
+            partial: "◐ 部分一致",
+            tooHigh: "比目標高/長",
+            tooLow: "比目標低/短",
+            personUnit: (n) => `${n} 人`,
+            answerBadge: "（正確答案）",
+            winMsg: (title, used, max) => `恭喜答對！正確答案就是《${title}》`,
+            loseMsg: (title) => `次數已用盡！今日正確答案是：《${title}》`,
+            shareTitleDaily: (date) => `蓮ノ空 歌曲Wordle ${date}`,
+            shareTitleInfinite: "蓮ノ空 歌曲Wordle 無限模式",
+            footerScope: "範圍：103~105期(至專輯ソレイユスマイル)",
+            footerSource: '資料來源：<a href="https://ll-fans.jp/" target="_blank" rel="noopener noreferrer">LL-Fans</a> / <a href="https://www.chosic.com/spotify-playlist-analyzer/" target="_blank" rel="noopener noreferrer">spotify-playlist-analyzer</a> / <a href="https://home.gamer.com.tw/artwork.php?sn=5850571" target="_blank" rel="noopener noreferrer">月詠雪斬大的整理1</a> / <a href="https://home.gamer.com.tw/artwork.php?sn=6192258" target="_blank" rel="noopener noreferrer">月詠雪斬大的整理2</a>',
+            footerReport: '題目有疑問請填<a href="https://forms.gle/upnUVWPzJvUZDaj67" target="_blank" rel="noopener noreferrer">表單</a>回報'
+        },
+        ja: {
+            pageTitle: "蓮ノ空 楽曲Wordle",
+            modeDaily: "デイリーチャレンジ",
+            modeInfinite: "無限モード",
+            resetBtn: "↻ 問題をリセット",
+            shareBtn: "結果をコピー",
+            shareCopied: "✓ コピーしました！",
+            cardHeader: "意地悪な沙知先輩が蓮ノ空の楽曲リストをぐちゃぐちゃにしてしまった！<br>いろんな条件を手がかりに、隠された曲を当てられるかな？",
+            attemptsText: (rem, max) => `残り回答回数：${rem} / ${max} 回`,
+            inputPlaceholder: "曲名・ユニット名・時期・略称を入力...",
+            lockedDoneDaily: "クリア、明日また挑戦してね！",
+            lockedDoneInfinite: "クリア，リセットして！",
+            lockedExhaustedDaily: "回数を使い切った、明日また挑戦してね！",
+            lockedExhaustedInfinite: "回数を使い切った，リセットして！",
+            headers: ["楽曲", "人数", "作詞", "作曲編曲", "伝統曲か", "リリックビデオがあるか", "曲の長さ", "披露されたライブ", "披露回数"],
+            boolValues: {
+                "是": "はい",
+                "否": "いいえ",
+                "不明": "不明",
+                "有": "あり",
+                "無": "なし" 
+            },
+            match: "✓ 一致",
+            mismatch: "✕ 不一致",
+            partial: "◐ 一部一致",
+            tooHigh: "目標より多い/長い",
+            tooLow: "目標より少ない/短い",
+            personUnit: (n) => `${n} 人`,
+            answerBadge: "（正解）",
+            winMsg: (title, used, max) => `正解！答えは「${title}」でした`,
+            loseMsg: (title) => `ゲームオーバー！正解は「${title}」でした`,
+            shareTitleDaily: (date) => `蓮ノ空 楽曲Wordle ${date}`,
+            shareTitleInfinite: "蓮ノ空 楽曲Wordle 無限モード",
+            footerScope: "範囲：103~105期（Extraシングル「ソレイユスマイル」まで）",
+            footerSource: 'ソース：<a href="https://ll-fans.jp/" target="_blank" rel="noopener noreferrer">LL-Fans</a> / <a href="https://www.chosic.com/spotify-playlist-analyzer/" target="_blank" rel="noopener noreferrer">spotify-playlist-analyzer</a> / <a href="https://home.gamer.com.tw/artwork.php?sn=5850571" target="_blank" rel="noopener noreferrer">月詠雪斬大的整理1</a> / <a href="https://home.gamer.com.tw/artwork.php?sn=6192258" target="_blank" rel="noopener noreferrer">月詠雪斬大的整理2</a>',
+            footerReport: '疑問がある場合は、<a href="https://forms.gle/oWSPpiMxQVua14cWA" target="_blank" rel="noopener noreferrer">こちらのフォーム</a>よりご報告ください'
+        }
+    };
+
     // 1. 取得目前的「遊戲日編號」（以台灣/日本標準時間中午 12:00 為換日線）
     function getDailySeed() {
         const now = new Date();
@@ -3010,7 +3135,7 @@
 
     // 設定今日固定答案
     const CURRENT_DAY_SEED = getDailySeed();
-    const MAX_ATTEMPTS = 8; // 設定最多猜 5 次  
+    const MAX_ATTEMPTS = 10; // 設定最多猜 5 次  
     const guessEmojiHistory = []; // 儲存每一回合的 Emoji 字串，例如 "⬜⬜🟨🟩🟩🟩"
 
     const guessedIds = new Set(); // 記錄已經猜過的歌曲，避免重複輸入
@@ -3034,6 +3159,10 @@
 
     let currentMatches = [];
     let activeIndex = -1;
+
+    let currentLang = localStorage.getItem("quiz_lang") || "zh";
+    const langSelect = document.getElementById("lang-select");
+    if (langSelect) langSelect.value = currentLang;
 
     // 將字串轉小寫，並移除所有空白與中英日文標點符號（保留英數字與日文假名/漢字）
     function normalizeText(str) {
@@ -3088,7 +3217,7 @@
 
     function updateAttemptsUI() {
         const remaining = Math.max(0, MAX_ATTEMPTS - guessedIds.size);
-        attemptsDisplay.textContent = `剩餘猜測次數：${remaining} / ${MAX_ATTEMPTS} 次`;
+        attemptsDisplay.textContent = I18N[currentLang].attemptsText(remaining, MAX_ATTEMPTS);
     }
 
     function renderList(matches, rawQuery) {
@@ -3194,7 +3323,7 @@
             return `
             <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
                 <div class="cell-value">${val}</div>
-                <div class="cell-status">${isMatch ? "✓ 一致" : "✕ 不一致"}</div>
+                <div class="cell-status">${isMatch ? I18N[currentLang].match : I18N[currentLang].mismatch}</div>
             </div>
             `;
         };
@@ -3206,13 +3335,13 @@
             const isPartial = !isExact && arr.some(v => targetArr.includes(v));
 
             let cls = "cell-mismatch";
-            let status = "✕ 不一致";
+            let status = I18N[currentLang].mismatch;
             if (isExact) {
             cls = "cell-match";
-            status = "✓ 完全一致";
+            status = I18N[currentLang].match;
             } else if (isPartial) {
             cls = "cell-partial";
-            status = "◐ 部分一致";
+            status = I18N[currentLang].partial;
             }
 
             return `
@@ -3228,7 +3357,7 @@
             const isMatch = num === targetNum;
             let hint = "✓ 一致";
             if (!isMatch) {
-            hint = num > targetNum ? "比目標高/長" : "比目標低/短";
+            hint = num > targetNum ? I18N[currentLang].tooHigh : I18N[currentLang].tooLow;
             }
             return `
             <div class="grid-cell ${isMatch ? "cell-match" : "cell-mismatch"}">
@@ -3241,12 +3370,29 @@
         // 輔助：將秒數轉為 分:秒 格式（例如 235 -> 3:55）
         const formatTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
+        const displayDentou = I18N[currentLang].boolValues[song.dentou] || song.dentou;
+        const isDentouMatch = song.dentou === targetSong.dentou;
+        const dentouCellHtml = `
+        <div class="grid-cell ${isDentouMatch ? "cell-match" : "cell-mismatch"}">
+            <div class="cell-value">${displayDentou}</div>
+            <div class="cell-status">${isDentouMatch ? I18N[currentLang].match : I18N[currentLang].mismatch}</div>
+        </div>
+        `;
+
+        const displayLyricVideo = I18N[currentLang].boolValues[song.lyricVideo] || song.lyricVideo;
+        const isLyricVideoMatch = song.lyricVideo === targetSong.lyricVideo;
+        const lyricVideoCellHtml = `
+        <div class="grid-cell ${isLyricVideoMatch ? "cell-match" : "cell-mismatch"}">
+            <div class="cell-value">${displayLyricVideo}</div>
+            <div class="cell-status">${isLyricVideoMatch ? I18N[currentLang].match : I18N[currentLang].mismatch}</div>
+        </div>
+        `;
 
         // 第一欄（歌名）：維持與一般猜測相同的 .cell-song-title，僅在揭曉時於下方加上小字標註「正確答案」
         const titleCellHtml = isAnswerReveal
             ? `<div class="grid-cell cell-song-title">
                 <div class="cell-value">${song.title}</div>
-                <div class="cell-status" style="color: #dc2626; font-weight: bold;">（正確答案）</div>
+                <div class="cell-status" style="color: #dc2626; font-weight: bold;">${I18N[currentLang].answerBadge}</div>
             </div>`
             : `<div class="grid-cell cell-song-title">${song.title}</div>`;
 
@@ -3256,8 +3402,8 @@
             ${renderExactCell(song.membersCount, targetSong.membersCount, n => `${n} 人`)}
             ${renderArrayCell(song.lyricist, targetSong.lyricist)}
             ${renderArrayCell(song.composer, targetSong.composer)}
-            ${renderExactCell(song.dentou, targetSong.dentou)}
-            ${renderExactCell(song.lyricVideo, targetSong.lyricVideo)}
+            ${dentouCellHtml}
+            ${lyricVideoCellHtml}
             ${renderNumberCell(song.durationSec, targetSong.durationSec, formatTime)}
             
             ${renderArrayCell(song.live, targetSong.live)}
@@ -3285,17 +3431,17 @@
         appendSongRow(guessedSong, false);
 
         if (guessedSong.id === targetSong.id) {
-            winBanner.textContent = `恭喜答對！正確答案是《${targetSong.title}》`;
+            winBanner.textContent = I18N[currentLang].winMsg(targetSong.title, guessedIds.size, MAX_ATTEMPTS);
             winBanner.style.display = "block";
-            if(currentMode === "daily") lockGame("本題已完成，明天再來挑戰！");
-            else lockGame("本題已完成，請重置！");
+            if(currentMode === "daily") lockGame(I18N[currentLang].lockedDoneDaily);
+            else lockGame(I18N[currentLang].lockedDoneInfinite);
         }else if (guessedIds.size >= MAX_ATTEMPTS) {
             // 情況 B：5 次都沒猜中，公布答案並結束本回合
-            loseBanner.textContent = `次數已用盡！今日正確答案是《${targetSong.title}》`;
+            loseBanner.textContent = I18N[currentLang].loseMsg(targetSong.title);
             loseBanner.style.display = "block";
             appendSongRow(targetSong, true);
-            if(currentMode === "daily") lockGame("今日次數已用盡，明天再來挑戰！");
-            else lockGame("次數已用盡，請重置！");
+            if(currentMode === "daily") lockGame(I18N[currentLang].lockedExhaustedDaily);
+            else lockGame(I18N[currentLang].lockedExhaustedInfinite);
         }
     }
 
@@ -3322,9 +3468,10 @@
         const scoreText = isWin ? `${guessedIds.size}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`;
         
         // 組合分享文字（若不需要顯示網址，可將最後一行移除）
+        const t = I18N[currentLang];
         const titlePrefix = currentMode === "daily"
-            ? `蓮ノ空 歌曲Wordle ${getTodayDateString()}`
-            : `蓮ノ空 歌曲Wordle (無限答題)`;
+            ? t.shareTitleDaily(getTodayDateString())
+            : t.shareTitleInfinite;
         const shareLines = [
             `${titlePrefix} ${scoreText}`,
             ...guessEmojiHistory,
@@ -3335,7 +3482,7 @@
         try {
             await navigator.clipboard.writeText(shareText);
             const originalText = shareBtn.textContent;
-            shareBtn.textContent = "✓ 已複製到剪貼簿！";
+            shareBtn.textContent = I18N[currentLang].shareCopied;
             shareBtn.style.backgroundColor = "#0284c7"; // 暫時變藍色提示成功
             
             setTimeout(() => {
@@ -3399,7 +3546,7 @@
 
         inputEl.disabled = false;
         inputEl.value = "";
-        inputEl.placeholder = "輸入歌名、小組、時期或簡稱...";
+        inputEl.placeholder = I18N[currentLang].inputPlaceholder;
         closeList();
     }
 
@@ -3411,7 +3558,6 @@
         if (currentMode === "daily") {
             // 切回每日挑戰
             resetBtn.style.display = "none";
-            if (cardHeader) cardHeader.textContent = "每日歌曲條件猜謎";
             if (timerEl) timerEl.style.display = "block";
 
             targetSong = getDailySong(SONG_DATA);
@@ -3419,7 +3565,6 @@
         } else {
             // 切換到無限答題
             resetBtn.style.display = "inline-block";
-            if (cardHeader) cardHeader.textContent = "無限答題模式";
             if (timerEl) timerEl.style.display = "none"; // 無限模式隱藏倒數計時
 
             targetSong = getRandomInfiniteSong();
@@ -3437,7 +3582,78 @@
         targetSong = getRandomInfiniteSong();
     });
 
+    function applyLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem("quiz_lang", lang);
+        const t = I18N[currentLang];
+
+        // 更新左上角網頁大標題與控制選單
+        const topTitle = document.querySelector(".top-left-title");
+        if (topTitle) topTitle.innerHTML = t.pageTitle;
+
+        const dailyOpt = modeSelect.querySelector('option[value="daily"]');
+        const infOpt = modeSelect.querySelector('option[value="infinite"]');
+        if (dailyOpt) dailyOpt.textContent = t.modeDaily;
+        if (infOpt) infOpt.textContent = t.modeInfinite;
+        if (resetBtn) resetBtn.textContent = t.resetBtn;
+        if (shareBtn) shareBtn.textContent = t.shareBtn;
+
+        // 更新白框標題與剩餘次數
+        if (cardHeader) {
+            cardHeader.innerHTML = t.cardHeader;
+        }
+        updateAttemptsUI();
+
+        // 更新表格表頭
+        const headerCells = document.querySelectorAll(".grid-header-cell");
+        headerCells.forEach((cell, index) => {
+            if (t.headers[index] !== undefined) {
+                cell.textContent = t.headers[index];
+            }
+        });
+
+        // 更新輸入框提示與勝負橫幅（若遊戲已結束）
+        const isWin = guessedIds.has(targetSong.id);
+        const isExhausted = !isWin && guessedIds.size >= MAX_ATTEMPTS;
+
+        if (isWin) {
+            winBanner.textContent = t.winMsg(targetSong.title, guessedIds.size, MAX_ATTEMPTS);
+            inputEl.placeholder = t.lockedDoneDaily;
+        } else if (isExhausted) {
+            loseBanner.textContent = t.loseMsg(targetSong.title);
+            inputEl.placeholder = t.lockedExhaustedDaily;
+        } else {
+            inputEl.placeholder = t.inputPlaceholder;
+        }
+
+        // 重新渲染畫面上已有的猜測列（讓方塊內的「✓ 一致 / ✕ 不一致 / ↓ 偏多」同步切換語言）
+        if (guessedIds.size > 0) {
+            rowsContainer.innerHTML = "";
+            guessedIds.forEach(id => {
+                const song = SONG_DATA.find(s => s.id === id);
+                if (song) appendSongRow(song, false);
+            });
+            if (isExhausted) {
+                appendSongRow(targetSong, true);
+            }
+        }
+
+        const footerScope = document.getElementById("footer-scope");
+        const footerSource = document.getElementById("footer-source");
+        const footerReport = document.getElementById("footer-report");
+
+        if (footerScope) footerScope.innerHTML = t.footerScope;
+        if (footerSource) footerSource.innerHTML = t.footerSource;
+        if (footerReport) footerReport.innerHTML = t.footerReport;
+    }
+
+    // 監聽語言選單切換
+    langSelect.addEventListener("change", (e) => {
+        applyLanguage(e.target.value);
+    });
+
     restoreTodayProgress();
+    applyLanguage(currentLang);
     
   </script>
 </body>
